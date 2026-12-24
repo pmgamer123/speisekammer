@@ -6,6 +6,7 @@ Rezepte, Einkaufsliste, Vorrat und Kundenkarten in einer App fürs iPhone.
 - **Kochmodus:** ein Schritt pro Seite, mit Timern. Danach wird das Verbrauchte vom Vorrat abgezogen.
 - **Einkauf:** sortiert sich nach Supermarkt-Abteilung.
 - **Vorrat:** mit Ablaufdaten und Ideen zum Verbrauchen.
+- **Angebote:** Läden auswählen, Preise und Angebote eintragen, sehen wo sich die Liste am meisten lohnt.
 - **Karten:** Kundenkarten und Coupons mit Barcode oder QR-Code, auch ohne Netz.
 
 Die Daten bleiben auf dem Gerät. Unter „Einstellungen“ gibt es eine Sicherung.

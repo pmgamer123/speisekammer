@@ -51,7 +51,7 @@ function due(s){const n=left(s);if(n===null)return'ohne Datum';if(n<-1)return`se
 
 /* Speicher */
 const LS='speisekammer.v1';
-let items=[],pend={},tab='rec',draft={buy:'',stock:'',rec:'',cards:''},place='',flt=0,cseg=0,dbx=null,path='',live=false,flushed=false;
+let items=[],pend={},tab='rec',draft={buy:'',stock:'',rec:'',cards:''},place='',flt=0,cseg=0,bseg=0,dbx=null,path='',live=false,flushed=false;
 try{const s=JSON.parse(localStorage.getItem(LS)||'{}');if(Array.isArray(s.items))items=s.items;pend=s.pend||{}}catch(e){}
 const keep=()=>{try{localStorage.setItem(LS,JSON.stringify({items,pend}))}catch(e){}};
 const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
@@ -100,6 +100,7 @@ const I={
   cart:'<path d="M3 4h2.500l2.300 11h10l2.200-8H6.500M9 20h.01M17 20h.01" />',book:'<path d="M12 6.500C10 5 7 4.500 3.500 4.500v13.500c3.500 0 6.500.5 8.500 2 2-1.500 5-2 8.500-2V4.500C17 4.500 14 5 12 6.500zM12 6.500V20"/>',
   jar:'<path d="M7 3h10v4H7zM6 7h12v11a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3zM6 12h12"/>',pot:'<path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 11h2M20 11h2M8 6c0-1.500 1.500-1.500 1.500-3M13 6c0-1.500 1.500-1.500 1.500-3"/>',
   card:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 9.500v5M10 9.500v5M13 9.500v5M17 9.500v5"/>',
+  tag:'<path d="M3 4h8l10 10-7 7L4 11zM8 8.500h.01"/>',
   up:'<path d="m6 14 6-6 6 6"/>',down:'<path d="m6 10 6 6 6-6"/>'};
 const svg=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]||n}</svg>`;
 const FOOD=[
@@ -167,6 +168,44 @@ async function scan(f){const m=$('c-msg');m.textContent='Lese Code …';
     const fm=ZX[ZXing.BarcodeFormat[r.getBarcodeFormat()]];$('c-code').value=r.getText();if(fm)$('c-fmt').value=fm;m.textContent='Erkannt: '+(FMT.find(x=>x[0]===fm)||['','Code'])[1]+'. Bitte kurz prüfen.';preview();snap()
   }catch(e){if(m.isConnected)m.textContent=e?.own||'Das Foto konnte nicht gelesen werden.'}}
 
+/* ---------- Läden und Preise ---------- */
+// Preis: {name, shop, price, qty, unit, from, until}. Mit until ist es ein Angebot, ohne der normale Preis.
+const MARKETS=STORES.slice(0,12);
+const shops=()=>items.find(i=>i.id==='shops')?.list||[];
+const euro=n=>n.toFixed(2).replace('.',',')+' €';
+const unitOf=u=>u==='kg'?[1000,'g']:u==='g'?[1,'g']:u==='l'?[1000,'ml']:u==='ml'?[1,'ml']:[1,u||''];
+const weighed=u=>['g','ml'].includes(unitOf(u)[1]);
+const running=p=>(left(p.from)??0)<=0&&(left(p.until)??0)>=0;
+const perBase=p=>{const d=unitOf(p.unit);return p.price/(p.qty*d[0])};
+const per=p=>weighed(p.unit)?euro(perBase(p)*1000)+'/'+(unitOf(p.unit)[1]==='g'?'kg':'l'):p.qty>1?euro(p.price/p.qty)+' pro '+(p.unit||'Stück'):'';
+// Kosten eines Listeneintrags. Verschiedene Packungsgrößen werden auf die Größe von ref umgerechnet.
+function cost(i,p,ref){const a=unitOf(i.unit),b=unitOf(p.unit);if(a[1]===b[1])return perBase(p)*i.qty*a[0];
+  if(weighed(i.unit))return p.price;
+  return ref&&weighed(p.unit)&&unitOf(ref.unit)[1]===b[1]?perBase(p)*ref.qty*unitOf(ref.unit)[0]*i.qty:p.price*i.qty}
+// Alle Läden mit Preis für den Eintrag, günstigster zuerst
+function quotes(i){const all=kind('price').filter(p=>running(p)&&shops().includes(p.shop)),ex=all.filter(p=>flat(p.name)===flat(i.name)),l=ex.length?ex:all.filter(p=>same(p.name,i.name)),ref=l.find(p=>weighed(p.unit)),m=new Map();
+  for(const p of l){const c=cost(i,p,ref),o=m.get(p.shop);if(!o||c<o.c)m.set(p.shop,{p,c,shop:p.shop})}
+  return[...m.values()].sort((a,b)=>a.c-b.c||a.shop.localeCompare(b.shop,'de'))}
+// Fehlt in einem Laden ein Preis, zählt dort der teuerste bekannte. So vergleichen alle Läden dieselben Artikel.
+function where(){const open=kind('buy').filter(i=>!i.done),q=open.map(i=>({i,q:quotes(i)})),k=q.filter(x=>x.q.length);
+  const rank=shops().map(shop=>{let sum=0,own=0,n=0,offers=0,best=0;for(const x of k){const h=x.q.find(y=>y.shop===shop);if(h){n++;own+=h.c;sum+=h.c;if(h.p.until)offers++;if(h.c<=x.q[0].c+.001)best++}else sum+=x.q[x.q.length-1].c}return{shop,sum,own,n,offers,best}}).filter(x=>x.n).sort((a,b)=>Math.abs(a.sum-b.sum)>.004?a.sum-b.sum:b.n-a.n);
+  return{open,k,none:q.filter(x=>!x.q.length).map(x=>x.i),rank,min:k.reduce((s,x)=>s+x.q[0].c,0)}}
+const shopLogo=n=>`<span class="logo" style="${tint({color:COL[[...n].reduce((s,c)=>s+c.charCodeAt(0),0)%COL.length][0]})}"><b>${esc(n.charAt(0).toUpperCase())}</b></span>`;
+const span=p=>{const f=left(p.from);return f>0?'ab '+p.from.split('-').reverse().slice(0,2).join('.')+'.':p.until?due(p.until):''};
+function offers(){const sh=shops(),add=`<button class="btn" style="margin-top:12px" data-a="pnew">${svg('plus')}Preis oder Angebot eintragen</button>`;
+  if(!sh.length)return`<div class="empty g">${PICS.buy}<h2>In welche Läden gehst du?</h2><p>Wähl deine Läden aus. Dann siehst du, wo deine Liste am günstigsten ist.</p><button class="btn pri" data-a="shops">Läden auswählen</button></div>`;
+  let h=`<div class="chips" style="margin-top:10px">${sh.map(n=>`<span class="chip" style="display:grid;place-items:center">${esc(n)}</span>`).join('')}<button class="chip" data-a="shops">Ändern</button></div>`;
+  const w=where(),b=w.rank[0],ps=kind('price').filter(p=>sh.includes(p.shop));
+  if(b){const two=w.rank.length>1?b.sum-w.min:0;
+    h+=`<div class="sh">Hier lohnt es sich</div><div class="box g">${w.rank.map((x,k)=>row({},'',`<button class="main" data-a="where" data-v="${esc(x.shop)}">${shopLogo(x.shop)}<span class="txt"><span class="nm">${esc(x.shop)}</span><small>${x.n} von ${w.open.length} ${w.open.length===1?'Preis':'Preisen'} bekannt${x.offers?', '+x.offers+' im Angebot':''}</small></span>${k===0&&w.rank.length>1&&(w.rank[1].sum-b.sum>.004||b.n>w.rank[1].n)?'<span class="tag ok">Am besten</span>':k&&x.sum-b.sum>.004?`<span class="tag">+${euro(x.sum-b.sum)}</span>`:''}</button>`)).join('')}</div>
+    ${two>.004?`<p class="hint">Kaufst du alles dort, wo es am günstigsten ist, sparst du gegenüber nur ${esc(b.shop)} noch ${euro(two)}.</p>`:''}${w.none.length?`<p class="hint">Noch kein Preis: ${esc(w.none.slice(0,6).map(i=>i.name).join(', '))}${w.none.length>6?' und '+(w.none.length-6)+' weitere':''}. Diese Artikel zählen beim Vergleich nicht mit.</p>`:''}`}
+  else h+=`<div class="empty g"><p style="margin:0">${w.open.length?'Für die Artikel auf deiner Liste kenne ich noch keine Preise. Trag sie vom Kassenzettel oder aus dem Prospekt ein.':'Deine Liste ist leer. Sobald etwas draufsteht, vergleiche ich hier die Läden.'}</p></div>`;
+  h+=add;
+  const R=p=>row(p,(left(p.until)??0)<0?'got':'',`<button class="main" data-a="pedit" data-id="${esc(p.id)}">${shopLogo(p.shop)}<span class="txt"><span class="nm">${esc(p.name)}</span><small>${esc([p.shop,p.qty!==1||p.unit?amt(p,1):'',per(p),span(p)].filter(Boolean).join(' · '))}</small></span><span class="am">${euro(p.price)}</span></button>`);
+  const wanted=p=>w.open.some(i=>same(i.name,p.name)),of=ps.filter(p=>p.until&&(left(p.until)??0)>=0).sort((a,b)=>wanted(b)-wanted(a)||a.until.localeCompare(b.until)),reg=ps.filter(p=>!p.until).sort((a,b)=>az(a,b)||a.price-b.price),old=ps.filter(p=>p.until&&left(p.until)<0).sort(az);
+  for(const[t,l]of[['Angebote',of],['Normale Preise',reg],['Abgelaufene Angebote',old]])if(l.length)h+=`<div class="sh">${t}</div><div class="box g">${l.map(R).join('')}</div>`;
+  return h}
+
 /* ---------- Ansicht ---------- */
 const row=(i,cls,inner)=>`<div class="r ${cls}">${inner}</div>`;
 const NAV=[['rec','Rezepte','book'],['buy','Einkauf','cart'],['stock','Vorrat','jar'],['cards','Karten','card']];
@@ -188,10 +227,14 @@ rec(){const all=kind('recipe').map(r=>[r,miss(r)]),q=draft.rec.trim().toLowerCas
   return h},
 buy(){const buy=kind('buy'),open=buy.filter(i=>!i.done),cart=buy.filter(i=>i.done).sort(az),on=new Set(buy.map(i=>i.name.toLowerCase()));
   const sug=[...new Set([...kind('known').filter(k=>k.n>0).sort((a,b)=>b.n-a.n).map(k=>k.name),...START])].filter(n=>!on.has(n.toLowerCase())).slice(0,10);
-  let h=`<div class="chips">${sug.map(n=>`<button class="chip" data-a="quick" data-v="${esc(n)}">+ ${esc(n)}</button>`).join('')}</div>`;
+  const seg=`<div class="seg g" style="--n:2;--i:${bseg};margin-top:0"><i class="th" aria-hidden="true"></i>${['Liste','Angebote'].map((t,k)=>`<button data-a="bseg" data-v="${k}" aria-pressed="${bseg===k}">${t}</button>`).join('')}</div>`;
+  if(bseg)return seg+offers();
+  let h=seg+`<div class="chips" style="margin-top:8px">${sug.map(n=>`<button class="chip" data-a="quick" data-v="${esc(n)}">+ ${esc(n)}</button>`).join('')}</div>`;
   const cp=kind('coupon').filter(valide).length;if(cp)h+=`<button class="up g" data-a="coupons"><span class="logo" style="--h:14">${svg('card')}</span><span><b>${cp===1?'1 gültiger Coupon':cp+' gültige Coupons'}</b><small>Vor dem Bezahlen zeigen</small></span></button>`;
   if(!buy.length)return h+`<div class="empty g">${PICS.buy}<h2>Was fehlt zu Hause?</h2><p style="margin:0">Mehrere Artikel trennst du mit Komma. Die Liste sortiert sich nach Abteilungen.</p></div>`;
-  const r=i=>row(i,i.done?'got':'',`<button class="main" role="checkbox" aria-checked="${!!i.done}" data-a="tick" data-id="${esc(i.id)}"><span class="ck">${svg('check')}</span><span class="txt"><span class="nm">${esc(i.name)}</span>${i.note?`<small>${esc(i.note)}</small>`:''}</span><span class="am">${esc(amt(i))}</span></button><button class="dots" data-a="edit" data-id="${esc(i.id)}" aria-label="${esc(i.name)} bearbeiten">${svg('dots')}</button>`);
+  const w=where(),b=w.rank[0];if(b&&w.rank.length>1)h+=`<button class="up g" data-a="bseg" data-v="1">${shopLogo(b.shop)}<span><b>Am besten zu ${esc(b.shop)}</b><small>etwa ${euro(b.own)} für ${b.n} von ${w.open.length} Artikeln</small></span></button>`;
+  const cheap=i=>{const q=i.done?[]:quotes(i);return q.length?`<small class="${q[0].p.until?'deal':''}">${esc(q[0].shop)} ${euro(q[0].c)}${q[0].p.until?', im Angebot':''}</small>`:''};
+  const r=i=>row(i,i.done?'got':'',`<button class="main" role="checkbox" aria-checked="${!!i.done}" data-a="tick" data-id="${esc(i.id)}"><span class="ck">${svg('check')}</span><span class="txt"><span class="nm">${esc(i.name)}</span>${i.note?`<small>${esc(i.note)}</small>`:''}${cheap(i)}</span><span class="am">${esc(amt(i))}</span></button><button class="dots" data-a="edit" data-id="${esc(i.id)}" aria-label="${esc(i.name)} bearbeiten">${svg('dots')}</button>`);
   h+=`<div class="lh"><div style="flex:1"><b>${open.length?'Noch '+open.length+' Artikel':'Alles im Wagen'}</b><div class="prog"><i style="width:${cart.length/buy.length*100}%"></i></div></div>${open.length?`<button class="act" data-a="share">${svg('share')}Teilen</button>`:''}</div>`;
   for(const d of order()){const l=open.filter(i=>(D[i.dept]?i.dept:'rest')===d).sort(az);if(l.length)h+=`<div class="sh">${block(D[d][2],D[d][1])}${esc(D[d][0])}</div><div class="box g">${l.map(r).join('')}</div>`}
   if(cart.length)h+=`<div class="sh">Im Wagen</div><div class="box g">${cart.map(r).join('')}</div><button class="btn stickbtn" data-a="done">Einkauf fertig, ${cart.length} einräumen</button>`;
@@ -272,7 +315,7 @@ $('draft').addEventListener('input',e=>{draft[tab]=e.target.value;if(tab!=='buy'
 
 /* ---------- Sheets ---------- */
 let S=null,from=null;
-const LIVE=['recipe','order'];
+const LIVE=['recipe','order','shops','where'];
 const opt=(a,s)=>a.map(([v,n])=>`<option value="${esc(v)}" ${v===s?'selected':''}>${esc(n)}</option>`).join('');
 const need=(rows,pick)=>`<div class="set">${rows.map((r,k)=>row(r,'',`<button class="main" role="checkbox" aria-checked="${!!pick[k]}" data-a="pk" data-k="${k}"><span class="ck">${svg('check')}</span><span class="txt"><span class="nm">${esc(line(r.g))}</span>${r.t?`<small class="${r.s==='short'?'warn':''}">${esc(r.t)}</small>`:''}</span></button>`)).join('')}</div>`;
 const buyBtn=p=>{const n=p.filter(Boolean).length;return`<button class="btn" style="margin-top:12px" data-a="buyPk" ${n?'':'disabled'}>${svg('cart')}${n?n+(n===1?' Zutat':' Zutaten')+' auf die Liste':'Nichts ausgewählt'}</button>`};
@@ -300,7 +343,7 @@ edit(){const i=items.find(x=>x.id===S.id);if(!i)return null;const st=i.kind==='s
   return[i.name,`<form class="f" data-f="edit"><label class="l">Artikel<input class="in" id="e-name" autocomplete="off" value="${esc(i.name)}"></label><div class="two"><label class="l">Menge<input class="in" id="e-qty" inputmode="decimal" autocomplete="off" value="${num(i.qty)}"></label><label class="l">Einheit<select class="in" id="e-unit">${opt(UN.map(u=>[u,u||'Stück']),i.unit)}</select></label></div>
   <label class="l">Abteilung<select class="in" id="e-dept">${opt(Object.entries(D).map(([k,v])=>[k,v[0]]),i.dept)}</select></label>
   ${st?`<div class="two"><label class="l">Lagerort<select class="in" id="e-place">${opt(Object.entries(PL).map(([k,v])=>[k,v[0]]),i.place||'s')}</select></label><label class="l">Haltbar bis<input class="in" type="date" id="e-exp" value="${esc(i.exp)}"></label></div>`:''}
-  <label class="l">Notiz<input class="in" id="e-note" autocomplete="off" value="${esc(i.note)}"></label><p class="err" id="err" role="alert"></p><button class="btn pri">Speichern</button></form><div class="nav" style="margin-top:8px">${st?'<button class="btn" data-a="again">Nachkaufen</button>':''}<button class="btn danger" data-a="del">Löschen</button></div>`]},
+  <label class="l">Notiz<input class="in" id="e-note" autocomplete="off" value="${esc(i.note)}"></label><p class="err" id="err" role="alert"></p><button class="btn pri">Speichern</button></form><div class="nav" style="margin-top:8px">${st?'<button class="btn" data-a="again">Nachkaufen</button>':'<button class="btn" data-a="pitem">Preis eintragen</button>'}<button class="btn danger" data-a="del">Löschen</button></div>`]},
 done(){if(!S.fin)S.fin=kind('buy').filter(i=>i.done).sort(az).map(i=>({id:i.id,on:!!D[i.dept]?.[3],exp:plus(guess(i.name,i.unit).days)}));
   return['In den Vorrat räumen',`<p class="hint">Die Daten sind grobe Schätzungen. Vergleich sie mit der Packung. Ohne Haken verschwindet der Artikel nur von der Liste.</p><div class="set">${S.fin.map((r,k)=>{const i=items.find(x=>x.id===r.id);return i?`<div class="fr"><button role="checkbox" aria-checked="${r.on}" data-a="finck" data-k="${k}" aria-label="${esc(i.name)} in den Vorrat" style="height:44px;display:grid;place-items:center start"><span class="ck">${svg('check')}</span></button><span><span class="nm">${esc(i.name)}</span> <small class="am">${esc(amt(i))}</small></span>${r.on?`<input class="in" type="date" data-exp="${k}" value="${esc(r.exp)}" aria-label="${esc(i.name)} haltbar bis">`:''}</div>`:''}).join('')}</div><button class="btn pri" style="margin-top:14px" data-a="finish">Einkauf abschließen</button>`]},
 code(){const i=items.find(x=>x.id===S.id);if(!i)return null;const c=i.kind==='coupon';
@@ -312,7 +355,16 @@ cform(){const i=items.find(x=>x.id===S.id),c=S.k==='coupon',v=i||{name:'',fmt:'q
   <div class="two"><label class="l">Nummer<input class="in" id="c-code" autocomplete="off" value="${esc(v.code)}"></label><label class="l">Format<select class="in" id="c-fmt">${opt(FMT,v.fmt)}</select></label></div><div class="code small"><canvas id="c-cv" hidden></canvas><p class="err" id="c-err"></p></div>
   <div class="cols" role="radiogroup" aria-label="Farbe">${COL.map((x,k)=>`<label><input type="radio" name="col" value="${x[0]}" ${x[0]===v.color?'checked':''} aria-label="Farbe ${k+1}"><i style="background:${x[0]}"></i></label>`).join('')}</div>
   <label class="l">Notiz<input class="in" id="c-note" autocomplete="off" placeholder="z. B. ab 20 € Einkauf" value="${esc(v.note)}"></label><p class="err" id="err" role="alert"></p><button class="btn pri">Speichern</button></form>`]},
-settings(){return['Einstellungen',`<button class="up" data-a="order"><span class="logo" style="--h:212">${svg('cart')}</span><span><b>Weg durch den Laden</b><small>Reihenfolge der Abteilungen</small></span></button>
+shops(){const on=shops(),all=[...MARKETS,...on.filter(n=>!MARKETS.includes(n))];return['Meine Läden',`<p class="hint">Hak an, wo du einkaufst. Nur diese Läden werden verglichen.</p><div class="set">${all.map(n=>row({},'',`<button class="main" role="checkbox" aria-checked="${on.includes(n)}" data-a="shop" data-v="${esc(n)}"><span class="ck">${svg('check')}</span><span class="txt nm">${esc(n)}</span></button>`)).join('')}</div>
+  <form class="f" data-f="shop" style="margin-top:14px"><label class="l">Anderer Laden<input class="in" id="s-name" autocomplete="off" maxlength="40" placeholder="z. B. Wochenmarkt"></label><p class="err" id="err" role="alert"></p><button class="btn">Laden hinzufügen</button></form><button class="btn pri" style="margin-top:8px" data-a="close">Fertig</button>`]},
+where(){const w=where(),n=S.v,l=w.k.map(x=>({i:x.i,b:x.q[0],h:x.q.find(y=>y.shop===n)})),x=w.rank.find(y=>y.shop===n);if(!x)return null;
+  return[n,`<p class="hint">Etwa ${euro(x.own)} für ${x.n} Artikel. Bei ${x.best} davon ist kein anderer Laden günstiger.</p><div class="set">${l.sort((a,b)=>!a.h-!b.h||az(a.i,b.i)).map(({i,b,h})=>row({},'',`<span class="txt"><span class="nm">${esc(i.name)}</span><small class="${h&&h.c<=b.c+.001?'deal':''}">${h?h.c<=b.c+.001?h.p.until?'Hier am günstigsten, Angebot '+esc(due(h.p.until)):'Hier am günstigsten':`${esc(b.shop)} ist ${euro(h.c-b.c)} günstiger`:`Kein Preis bekannt, ${esc(b.shop)} ${euro(b.c)}`}</small></span><span class="am">${h?euro(h.c):''}</span>`)).join('')}</div>`]},
+price(){const p=items.find(x=>x.id===S.id&&x.kind==='price'),v=p||{name:S.name||'',shop:S.shop||shops()[0]||'',qty:1,unit:''};
+  return[p?'Preis bearbeiten':'Preis eintragen',`<form class="f" data-f="price"><label class="l">Artikel<input class="in" id="p-name" list="wares" autocomplete="off" value="${esc(v.name)}"></label><datalist id="wares">${[...new Set([...kind('buy').map(i=>i.name),...kind('known').map(i=>i.name)])].slice(0,60).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+  <div class="two"><label class="l">Preis in €<input class="in" id="p-price" inputmode="decimal" autocomplete="off" placeholder="1,29" value="${p?p.price.toFixed(2).replace('.',','):''}"></label><label class="l">Laden<select class="in" id="p-shop">${opt([...new Set([...shops(),...(v.shop?[v.shop]:[])])].map(n=>[n,n]),v.shop)}</select></label></div>
+  <div class="two"><label class="l">Packungsgröße<input class="in" id="p-qty" inputmode="decimal" autocomplete="off" value="${num(v.qty)}"></label><label class="l">Einheit<select class="in" id="p-unit">${opt(UN.map(u=>[u,u||'Stück']),v.unit)}</select></label></div>
+  <div class="two"><label class="l">Angebot ab<input class="in" type="date" id="p-from" value="${esc(v.from)}"></label><label class="l">Angebot bis<input class="in" type="date" id="p-until" value="${esc(v.until)}"></label></div><p class="hint" style="margin:0">Ohne Datum gilt der Preis als normaler Preis.</p><p class="err" id="err" role="alert"></p><button class="btn pri">Speichern</button></form>${p?'<button class="btn danger" style="margin-top:8px" data-a="del">Löschen</button>':''}`]},
+settings(){return['Einstellungen',`<button class="up" data-a="shops"><span class="logo" style="--h:14">${svg('tag')}</span><span><b>Meine Läden</b><small>${esc(shops().join(', '))||'Noch keine ausgewählt'}</small></span></button><button class="up" data-a="order"><span class="logo" style="--h:212">${svg('cart')}</span><span><b>Weg durch den Laden</b><small>Reihenfolge der Abteilungen</small></span></button>
   <h3>Sicherung</h3><p class="hint">${live?'Deine Daten liegen in deinem Claude-Konto.':'Deine Daten liegen nur auf diesem Gerät. Sichere sie ab und zu, zum Beispiel in „Dateien“.'} Auf einem neuen Handy spielst du die Sicherung wieder ein.</p>
   <div class="nav">${WEB?`<button class="btn" data-a="bshare">${svg('share')}Sichern</button>`:''}<button class="btn" data-a="bcopy">Kopieren</button><button class="btn" data-a="restore">Einspielen</button></div>`]},
 restore(){return['Sicherung einspielen',`<form class="f" data-f="restore"><label class="up" style="margin:0"><span class="logo" style="--h:212">${svg('share')}</span><span><b>Datei wählen</b><small id="b-n">speisekammer.json</small></span><input type="file" id="b-file" accept=".json,application/json,text/plain" aria-label="Sicherungsdatei wählen"></label><label class="l">oder kopierten Text einfügen<textarea class="in" id="b-text" rows="4"></textarea></label><p class="hint" style="margin:0">Vorhandene Einträge bleiben erhalten. Gleiche Einträge werden durch die Sicherung ersetzt.</p><p class="err" id="err" role="alert"></p><button class="btn pri">Einspielen</button></form>`]},
@@ -348,6 +400,9 @@ const A={
   rdel(){const r=rec(S.id);quiet();toast(r.name+' gelöscht',['Rückgängig',commit([],[r.id])])},
   take(d){const l=parse(typed().pre+d.v);draft.buy=$('draft').value='';addBuy(l);hints();snap()},
   forget(d){const x=it(d),u=commit([],[d.id]);hints();toast(x.name+' wird nicht mehr vorgeschlagen',['Rückgängig',u])},
+  bseg(d){bseg=+d.v;render();snap()},shops:()=>open('shops'),where:d=>open('where',{v:d.v}),
+  shop(d){const o=shops();commit([{id:'shops',kind:'shops',list:o.includes(d.v)?o.filter(n=>n!==d.v):[...o,d.v]}])},
+  pnew:()=>open('price'),pedit:d=>open('price',{id:d.id}),pitem(){const i=it({});if(shops().length)open('price',{name:i.name});else{open('shops');toast('Wähl zuerst deine Läden aus')}},
   cseg(d){cseg=+d.v;render();snap()},coupons(){cseg=1;A.go({v:'cards'})},cnew:()=>open('cform',{k:cseg?'coupon':'card'}),
   code(d){const i=it(d);open('code',{id:i.id});if(i.kind==='card')commit([{...i,uses:(i.uses||0)+1}])},
   cedit(){const i=it({});open('cform',{id:i.id,k:i.kind})},
@@ -388,6 +443,12 @@ const F={
     quiet();commit([r]);A.go({v:'rec'});open('recipe',{id:r.id,n:r.portions})},
   edit(){const i=it({}),v=Object.fromEntries(['name','qty','unit','dept','place','exp','note'].filter(f=>$('e-'+f)).map(f=>[f,$('e-'+f).value]));v.name=v.name.trim();v.note=v.note.trim();v.qty=+v.qty.replace(',','.');
     if(!v.name)return bad('Wie heißt der Artikel?');if(!(v.qty>0))return bad('Gib bei der Menge eine Zahl über 0 ein.');const n={...i,...v};quiet();commit([n,learn(n)])},
+  shop(){const n=$('s-name').value.trim(),o=shops(),k=[...MARKETS,...o].find(x=>x.toLowerCase()===n.toLowerCase())||n;if(!n)return bad('Wie heißt der Laden?');if(!o.includes(k))commit([{id:'shops',kind:'shops',list:[...o,k]}]);$('s-name').value=''},
+  price(){const g=f=>$('p-'+f).value.trim(),n=f=>+g(f).replace(/[€\s]/g,'').replace(',','.'),v={name:g('name'),shop:g('shop'),price:n('price'),qty:n('qty'),unit:g('unit'),from:g('from'),until:g('until')};
+    if(!v.name)return bad('Welcher Artikel ist es?');if(!v.shop)return bad('Wähl zuerst in den Einstellungen deine Läden aus.');if(!(v.price>0))return bad('Gib einen Preis ein, zum Beispiel 1,29.');if(!(v.qty>0))return bad('Gib bei der Packungsgröße eine Zahl über 0 ein.');
+    if(v.from&&!v.until)return bad('Bis wann gilt das Angebot?');if(v.from&&v.from>v.until)return bad('Das Angebot endet vor dem ersten Tag.');
+    // Pro Laden und Artikel ein normaler Preis und ein Angebot, neue Einträge ersetzen alte
+    const old=S.id,id='pr-'+slug(v.shop+' '+v.name)+(v.until?'-a':'');quiet();const u=commit([{id,kind:'price',...v}],old&&old!==id&&items.some(x=>x.id===old)?[old]:[]);toast(v.name+' bei '+v.shop+' gespeichert',['Rückgängig',u])},
   async cform(){const c=S.k==='coupon',old=items.find(x=>x.id===S.id),g=f=>$('c-'+f)?.value.trim()||'',v={name:g('name'),code:g('code'),fmt:g('fmt'),note:g('note'),color:document.querySelector('[name=col]:checked')?.value||COL[5][0],...(c?{store:g('store'),exp:g('exp')}:{})},me=S;
     if(!v.name)return bad(c?'Was gibt es mit dem Coupon?':'Wie heißt der Laden oder die Karte?');if(!c&&!v.code)return bad('Ohne Nummer kann die Kasse nichts scannen.');
     if(v.code&&libs['codes/bwip-js-min.js']&&(await preview()).startsWith('Die Nummer'))return bad('Wähl ein anderes Format oder „Nur Nummer“.');if(S!==me)return;
@@ -396,7 +457,7 @@ const F={
     const ok=Array.isArray(l)?l.filter(valid):[];if(!ok.length)return bad('Das ist keine Sicherung der Speisekammer.');
     const u=commit(ok);quiet();toast('Sicherung eingespielt',['Rückgängig',u])}};
 const str=x=>typeof x==='string',nr=x=>typeof x==='number'&&isFinite(x);
-const valid=i=>i&&str(i.id)&&/^[\w-]{1,120}$/.test(i.id)&&(['buy','stock'].includes(i.kind)?str(i.name)&&nr(i.qty)&&str(i.unit):i.kind==='recipe'?str(i.name)&&Array.isArray(i.ings)&&i.ings.every(g=>g&&str(g.name)&&nr(g.qty)&&str(g.unit))&&Array.isArray(i.steps)&&i.steps.every(str):['card','coupon'].includes(i.kind)?str(i.name)&&(i.code===undefined||str(i.code))&&FMT.some(f=>f[0]===i.fmt):i.kind==='known'?str(i.name):i.kind==='cfg'&&Array.isArray(i.order));
+const valid=i=>i&&str(i.id)&&/^[\w-]{1,120}$/.test(i.id)&&(['buy','stock'].includes(i.kind)?str(i.name)&&nr(i.qty)&&str(i.unit):i.kind==='recipe'?str(i.name)&&Array.isArray(i.ings)&&i.ings.every(g=>g&&str(g.name)&&nr(g.qty)&&str(g.unit))&&Array.isArray(i.steps)&&i.steps.every(str):['card','coupon'].includes(i.kind)?str(i.name)&&(i.code===undefined||str(i.code))&&FMT.some(f=>f[0]===i.fmt):i.kind==='price'?str(i.name)&&str(i.shop)&&nr(i.price)&&i.price>0&&nr(i.qty)&&i.qty>0&&str(i.unit)&&[i.from,i.until].every(x=>x===undefined||str(x)):i.kind==='shops'?Array.isArray(i.list)&&i.list.every(str):i.kind==='known'?str(i.name):i.kind==='cfg'&&Array.isArray(i.order));
 const backup=()=>JSON.stringify({app:'speisekammer',items});
 $('body').addEventListener('submit',e=>{e.preventDefault();F[e.target.dataset.f]?.()});
 $('body').addEventListener('input',e=>{if(e.target.dataset.exp)S.fin[e.target.dataset.exp].exp=e.target.value;if(e.target.id==='c-code')preview();snap()});
@@ -508,8 +569,8 @@ addEventListener('online',()=>Object.keys(pend).forEach(push));
 const vv=window.visualViewport;if(vv){const f=()=>{const k=innerHeight-vv.height-vv.offsetTop;document.documentElement.style.setProperty('--kb',(k>80?k:0)+'px')};vv.addEventListener('resize',f);vv.addEventListener('scroll',f)}
 addEventListener('storage',e=>{if(e.key===LS&&!dbx)try{items=JSON.parse(e.newValue).items||items;render()}catch(x){}});
 const hot=window.claude?.hot;
-function snap(){hot?.snapshot?.(()=>({tab,draft,place,flt,cseg,timers,cook,S:S&&{...S,rows:undefined},vals:S?[...$('body').querySelectorAll('[id].in')].map(e=>[e.id,e.value]):[]}))}
-function start(d){d=d||{};if(V[d.tab])tab=d.tab;if(d.draft)draft={...draft,...d.draft};place=d.place||'';flt=d.flt||0;cseg=d.cseg||0;$('draft').value=draft[tab]||'';render();status();
+function snap(){hot?.snapshot?.(()=>({tab,draft,place,flt,cseg,bseg,timers,cook,S:S&&{...S,rows:undefined},vals:S?[...$('body').querySelectorAll('[id].in')].map(e=>[e.id,e.value]):[]}))}
+function start(d){d=d||{};if(V[d.tab])tab=d.tab;if(d.draft)draft={...draft,...d.draft};place=d.place||'';flt=d.flt||0;cseg=d.cseg||0;bseg=d.bseg||0;$('draft').value=draft[tab]||'';render();status();
   if(d.timers?.length){timers=d.timers;tick()}if(d.cook&&rec(d.cook.id)){cook=d.cook;kitchen()}
   if(d.S&&T[d.S.t]){open(d.S.t,d.S);for(const[i,v]of d.vals||[])if($(i))$(i).value=v}}
 if(hot?.ready)hot.ready(start);else start(hot?.data);
