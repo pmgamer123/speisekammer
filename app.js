@@ -3,14 +3,14 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 // Abteilung: [Name, Farbe, Icon, Lagerort, Tage haltbar, Stichwörter]
 const D={
-obst:['Obst & Gemüse','#3f8f2b','<path d="M12 8c-3-3-8-1-8 5 0 5 4 8 6 8 1 0 1-1 2-1s1 1 2 1c2 0 6-3 6-8 0-6-5-8-8-5zM12 8c0-3 1-5 3-6"/>','k',7,'apfel äpfel banane birne traube orange zitrone limette mandarine kiwi mango ananas beere erdbeer himbeer melone pfirsich pflaume kirsche avocado tomate gurke paprika salat rucola karotte möhre kartoffel zwiebel knoblauch lauch porree brokkoli blumenkohl kohl kohlrabi zucchini aubergine pilz champignon spinat spargel bohnen sellerie ingwer kräuter petersilie basilikum schnittlauch radieschen kürbis mais obst gemüse rote bete'],
-brot:['Brot & Backwaren','#b5651d','<path d="M4 11c-2-4 2-6 8-6s10 2 8 6l-1 1v7H5v-7zM10 9v3M14 9v3"/>','s',4,'brot brötchen toast baguette croissant brezel kuchen bagel wrap tortilla semmel hefezopf muffin donut'],
-kuehl:['Kühlregal','#1f7fc4','<path d="M9 2h6v4l2 4v12H7V10l2-4zM7 14h10"/>','k',14,'milch buttermilch joghurt quark skyr sahne schmand butter margarine käse mozzarella feta gouda parmesan frischkäse eier pudding hefe tofu hummus gnocchi crème fraîche kefir'],
-fleisch:['Fleisch, Wurst & Fisch','#c23b3b','<path d="M4 13c0-6 5-9 10-8s7 6 5 10-7 3-9 4-6 0-6-6zM14 9a2 2 0 100 4 2 2 0 000-4z"/>','k',2,'fleisch hack hackfleisch hähnchen huhn pute rind schwein steak schnitzel filet brust wurst würstchen salami schinken speck bacon lachs fisch garnele thunfischsteak lyoner leberkäse mett gulasch bratwurst'],
+obst:['Obst & Gemüse','#3f8f2b','<path d="M12 8c-3-3-8-1-8 5 0 5 4 8 6 8 1 0 1-1 2-1s1 1 2 1c2 0 6-3 6-8 0-6-5-8-8-5zM12 8c0-3 1-5 3-6"/>','k',7,'apfel äpfel banane birne traube orange zitrone limette mandarine kiwi mango ananas beere erdbeer himbeer melone pfirsich pflaume kirsche avocado tomate gurke paprika salat rucola karotte möhre kartoffel zwiebel knoblauch lauch porree brokkoli blumenkohl kohl kohlrabi zucchini aubergine pilz champignon spinat spargel bohnen sellerie ingwer kräuter petersilie basilikum schnittlauch radieschen kürbis mais obst gemüse rote bete aprikose erbsen'],
+brot:['Brot & Backwaren','#b5651d','<path d="M4 11c-2-4 2-6 8-6s10 2 8 6l-1 1v7H5v-7zM10 9v3M14 9v3"/>','s',4,'brot brötchen toast baguette croissant brezel kuchen bagel wrap tortilla semmel hefezopf muffin donut ciabatta zwieback'],
+kuehl:['Kühlregal','#1f7fc4','<path d="M9 2h6v4l2 4v12H7V10l2-4zM7 14h10"/>','k',14,'milch buttermilch joghurt quark skyr sahne schmand butter margarine käse mozzarella feta gouda parmesan frischkäse eier pudding hefe tofu hummus gnocchi crème fraîche kefir camembert'],
+fleisch:['Fleisch, Wurst & Fisch','#c23b3b','<path d="M4 13c0-6 5-9 10-8s7 6 5 10-7 3-9 4-6 0-6-6zM14 9a2 2 0 100 4 2 2 0 000-4z"/>','k',2,'fleisch hack hackfleisch hähnchen huhn pute rind schwein steak schnitzel filet brust wurst würstchen salami schinken speck bacon lachs fisch garnele thunfischsteak lyoner leberkäse mett gulasch bratwurst aufschnitt forelle'],
 tk:['Tiefkühl','#4a63c9','<path d="M12 2v20M3.500 7l17 10M20.500 7l-17 10"/>','g',180,'eis pizza pommes fischstäbchen tiefkühl kroketten eiswürfel'],
-vorrat:['Nudeln, Konserven & Gewürze','#a8621a','<path d="M6 7h12v13a2 2 0 01-2 2H8a2 2 0 01-2-2zM7 3h10v4H7zM6 12h12v5H6z"/>','s',365,'nudel spaghetti pasta penne reis mehl zucker salz pfeffer öl essig linsen kichererbsen kidneybohnen passierte\u00a0tomaten gehackte\u00a0tomaten stückige\u00a0tomaten tomatenmark tomatensoße soße sauce pesto ketchup mayo mayonnaise senf brühe suppe dose thunfisch müsli haferflocken cornflakes marmelade honig nutella erdnussbutter erdnussmus backpulver vanillezucker gewürz curry paprikapulver pulver couscous bulgur kokosmilch currypaste paste oliven zimt speisestärke gewürzgurken konfitüre'],
-suess:['Süßes & Snacks','#a03a9a','<path d="M8 8l8 8M12 6a6 6 0 100 12 6 6 0 000-12zM16 8l4-4 1 4zM8 16l-4 4-1-4z"/>','s',180,'schokolade schoko keks butterkeks chips gummibärchen haribo bonbon kaugummi nüsse nuss riegel popcorn salzstangen cracker lebkuchen spekulatius praline'],
-drink:['Getränke','#0c8a8a','<path d="M6 4h12l-2 18H8zM7 11h10M12 4l2-3"/>','s',270,'wasser saft cola limo limonade fanta sprite bier wein sekt kaffee espresso tee eistee energy energydrink schorle sirup kakao hafermilch sojamilch mandelmilch haferdrink spezi vodka wodka'],
+vorrat:['Nudeln, Konserven & Gewürze','#a8621a','<path d="M6 7h12v13a2 2 0 01-2 2H8a2 2 0 01-2-2zM7 3h10v4H7zM6 12h12v5H6z"/>','s',365,'nudel spaghetti pasta penne reis mehl zucker salz pfeffer öl essig linsen kichererbsen kidneybohnen passierte\u00a0tomaten gehackte\u00a0tomaten stückige\u00a0tomaten tomatenmark tomatensoße soße sauce pesto ketchup mayo mayonnaise senf brühe suppe dose thunfisch müsli haferflocken cornflakes marmelade honig nutella erdnussbutter erdnussmus backpulver vanillezucker gewürz curry paprikapulver pulver couscous bulgur kokosmilch currypaste paste oliven zimt speisestärke gewürzgurken konfitüre dosentomaten grieß lasagneplatten oregano quinoa'],
+suess:['Süßes & Snacks','#a03a9a','<path d="M8 8l8 8M12 6a6 6 0 100 12 6 6 0 000-12zM16 8l4-4 1 4zM8 16l-4 4-1-4z"/>','s',180,'schokolade schoko keks butterkeks chips gummibärchen haribo bonbon kaugummi nüsse nuss riegel popcorn salzstangen cracker lebkuchen spekulatius praline datteln mandeln rosinen'],
+drink:['Getränke','#0c8a8a','<path d="M6 4h12l-2 18H8zM7 11h10M12 4l2-3"/>','s',270,'wasser saft cola limo limonade fanta sprite bier wein sekt kaffee espresso tee eistee energy energydrink schorle sirup kakao hafermilch sojamilch mandelmilch haferdrink spezi vodka wodka red bull redbull monster prosecco radler cappuccino'],
 drog:['Drogerie','#d0527f','<path d="M8 9h8v13H8zM10 9V5h4v4M10 5h6"/>','',0,'shampoo duschgel seife zahnpasta zahnbürste deo creme rasierer rasierklingen taschentücher tampon binden windel feuchttücher pflaster watte mundspülung wattestäbchen make-up'],
 haus:['Haushalt','#5d6d7a','<path d="M12 2v10M7 12h10l2 10H5zM10 17v5M14 17v5"/>','',0,'toilettenpapier klopapier küchenrolle küchenpapier waschmittel weichspüler spülmittel spültabs tabs reiniger putzmittel schwamm müllbeutel müllsäcke alufolie frischhaltefolie backpapier batterie batterien glühbirne kerze servietten lappen'],
 tier:['Tierbedarf','#7a5a3c','<path d="M12 12c-3 0-5 4-5 6s2 3 5 2c3 1 5 0 5-2s-2-6-5-6zM5 10v1M9 5v2M15 5v2M19 10v1"/>','',0,'futter katzenfutter hundefutter katzenstreu streu leckerli'],
@@ -66,7 +66,7 @@ function commit(put=[],del=[]){const ids=[...put.map(i=>i.id),...del],before=ids
   ids.forEach(id=>pend[id]=++seq);keep();render();status();ids.forEach(push);
   return()=>commit(before.filter(Boolean),ids.filter((_,k)=>!before[k]))}
 function status(){$('status').textContent=!live?'Nur auf diesem Gerät gespeichert':Object.keys(pend).length?'Wird gespeichert …':'In deinem Claude-Konto gespeichert, auf allen Geräten gleich'}
-function learn(i,n=0){const k=known(i.name);return{id:slug(i.name),kind:'known',name:i.name,dept:i.dept,place:i.place||k?.place||'',n:(k?.n||0)+n}}
+function learn(i,n=0){const k=known(i.name);return{id:slug(i.name),kind:'known',name:i.name,dept:i.dept,place:i.place||k?.place||'',n:(k?.n||0)+n,last:n?Date.now():k?.last||0}}
 const order=()=>{const o=items.find(i=>i.id==='cfg')?.order||[],a=Object.keys(D);return[...o.filter(d=>a.includes(d)),...a.filter(d=>!o.includes(d))]};
 const kind=k=>items.filter(i=>i.kind===k);
 const az=(a,b)=>a.name.localeCompare(b.name,'de');
@@ -249,9 +249,26 @@ $('addf').addEventListener('submit',e=>{e.preventDefault();const l=parse($('draf
   if(FIND()){if(document.activeElement===$('draft'))$('draft').blur();return}
   if(!l.length)return $('draft').focus();
   draft[tab]=$('draft').value='';
-  if(tab==='buy')addBuy(l);else toast(names(l)+' im Vorrat, Datum geschätzt',['Rückgängig',addStock(l)]);snap()});
+  if(tab==='buy'){addBuy(l);hints()}else toast(names(l)+' im Vorrat, Datum geschätzt',['Rückgängig',addStock(l)]);snap()});
+/* ---------- Vorschläge beim Tippen ---------- */
+const WARE=`Äpfel,Apfelsaft,Avocado,Ananas,Aufschnitt,Alufolie,Auberginen,Aprikosen,Bananen,Brot,Brötchen,Butter,Bier,Brokkoli,Bacon,Backpapier,Backpulver,Basilikum,Beeren,Birnen,Blumenkohl,Bohnen,Bratwurst,Brühe,Buttermilch,Batterien,Cola,Chips,Champignons,Cornflakes,Couscous,Currypulver,Camembert,Ciabatta,Duschgel,Deo,Dosentomaten,Datteln,Eier,Erdbeeren,Eis,Eistee,Eisbergsalat,Erbsen,Erdnussbutter,Essig,Energydrink,Espresso,Entenbrust,Feta,Fischstäbchen,Frischkäse,Fanta,Fladenbrot,Forelle,Frischhaltefolie,Feldsalat,Gurken,Gouda,Grieß,Gummibärchen,Gnocchi,Gewürzgurken,Garnelen,Gemüsebrühe,Granatapfel,Hackfleisch,Hähnchenbrust,Haferflocken,Hafermilch,Honig,Hefe,Himbeeren,Hundefutter,Hummus,Heidelbeeren,Ingwer,Joghurt,Johannisbeeren,Karotten,Kartoffeln,Käse,Kaffee,Kekse,Ketchup,Kiwi,Knoblauch,Kräuterbutter,Kidneybohnen,Kichererbsen,Kokosmilch,Küchenrolle,Klopapier,Kakao,Kaugummi,Katzenfutter,Kohlrabi,Kürbis,Kirschen,Lachs,Lauch,Limetten,Limonade,Linsen,Leberwurst,Lasagneplatten,Lyoner,Milch,Mehl,Mineralwasser,Mais,Mozzarella,Margarine,Marmelade,Mayonnaise,Müsli,Mandarinen,Mango,Melone,Monster Energy,Müllbeutel,Mandeln,Nudeln,Nutella,Nüsse,Naturjoghurt,Orangen,Orangensaft,Olivenöl,Oliven,Oregano,Paprika,Pizza,Pommes,Parmesan,Pesto,Petersilie,Pfeffer,Pilze,Pfirsiche,Pudding,Putenbrust,Passierte Tomaten,Popcorn,Quark,Quinoa,Reis,Red Bull,Radieschen,Rucola,Rosinen,Rinderhack,Rotwein,Rosenkohl,Rote Bete,Rapsöl,Rasierklingen,Salat,Sahne,Salami,Salz,Schinken,Schokolade,Spaghetti,Senf,Spinat,Sprite,Spezi,Skyr,Schmand,Sojasoße,Shampoo,Seife,Spülmittel,Spülmaschinentabs,Speck,Spargel,Süßkartoffeln,Suppengemüse,Tomaten,Toast,Tomatenmark,Tee,Thunfisch,Tiefkühlpizza,Tortilla Wraps,Trauben,Taschentücher,Toilettenpapier,Tofu,Volvic Wasser,Vanillezucker,Vollkornbrot,Vollmilch,Vanilleeis,Wasser,Wurst,Würstchen,Weißwein,Wassermelone,Waschmittel,Weichspüler,Wattestäbchen,Weintrauben,Zwiebeln,Zucker,Zitronen,Zucchini,Zahnpasta,Zahnbürste,Zimt,Zwieback`.split(',');
+const flat=t=>t.toLowerCase().replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ß/g,'ss').replace(/[^a-z0-9]/g,'');
+// Nur das letzte Stück hinter dem Komma, Menge und Einheit davor bleiben stehen
+function typed(){const v=$('draft').value,m=/^([^]*[,;]\s*|\s*)([^]*)$/.exec(v.replace(/(\d),(\d)/g,'$1.$2')),n=/^(\d+(?:\.\d+)?\s*(?:([a-zäöüß]+)\.?\s+)?)([^]*)$/i.exec(m[2]);
+  return n&&(!n[2]||n[2].toLowerCase()in UM)?{pre:m[1]+n[1],q:n[3].trim()}:{pre:m[1],q:m[2].trim()}}
+function suggest(){const{q}=typed(),k=flat(q);if(!k)return[];
+  const mine=kind('known').filter(x=>x.last||x.n).sort((a,b)=>(b.last||0)-(a.last||0)||b.n-a.n),have=new Set(mine.map(x=>flat(x.name)));
+  const all=[...mine.map(x=>({n:x.name,id:x.id})),...WARE.filter(n=>!have.has(flat(n))).map(n=>({n}))];
+  const front=all.filter(x=>flat(x.n).startsWith(k)),word=k.length<2?[]:all.filter(x=>!front.includes(x)&&x.n.split(/[\s-]+/).some(w=>flat(w).startsWith(k)));
+  return[...front,...word].slice(0,6)}
+function hints(){const b=$('sugg'),l=tab==='buy'&&document.activeElement===$('draft')?suggest():[];b.hidden=!l.length;
+  const on=new Set(kind('buy').filter(i=>!i.done).map(i=>flat(i.name)));
+  b.innerHTML=l.map(x=>{const d=D[guess(x.n).dept],t=on.has(flat(x.n))?'Schon auf der Liste':x.id?'Hattest du schon mal':'';return`<div class="r"><button class="main" type="button" data-a="take" data-v="${esc(x.n)}">${block(d[2],d[1])}<span class="txt"><span class="nm">${esc(x.n)}</span>${t?`<small>${t}</small>`:''}</span></button>${x.id?`<button class="x" type="button" data-a="forget" data-id="${esc(x.id)}" aria-label="${esc(x.n)} nicht mehr vorschlagen">${svg('x')}</button>`:''}</div>`}).join('')}
+// Tastatur beim Antippen offen lassen
+$('sugg').addEventListener('mousedown',e=>e.preventDefault());
+$('draft').addEventListener('focus',hints);$('draft').addEventListener('blur',hints);
 $('addb').addEventListener('click',e=>{if(FIND()){e.preventDefault();tab==='rec'?A.add():A.cnew()}});
-$('draft').addEventListener('input',e=>{draft[tab]=e.target.value;if(tab!=='buy')render();snap()});
+$('draft').addEventListener('input',e=>{draft[tab]=e.target.value;if(tab!=='buy')render();hints();snap()});
 
 /* ---------- Sheets ---------- */
 let S=null,from=null;
@@ -329,6 +346,8 @@ const A={
   fav(){const r=rec(S.id);commit([{...r,fav:!r.fav}])},
   wedit(){open('write',{id:S.id})},
   rdel(){const r=rec(S.id);quiet();toast(r.name+' gelöscht',['Rückgängig',commit([],[r.id])])},
+  take(d){const l=parse(typed().pre+d.v);draft.buy=$('draft').value='';addBuy(l);hints();snap()},
+  forget(d){const x=it(d),u=commit([],[d.id]);hints();toast(x.name+' wird nicht mehr vorgeschlagen',['Rückgängig',u])},
   cseg(d){cseg=+d.v;render();snap()},coupons(){cseg=1;A.go({v:'cards'})},cnew:()=>open('cform',{k:cseg?'coupon':'card'}),
   code(d){const i=it(d);open('code',{id:i.id});if(i.kind==='card')commit([{...i,uses:(i.uses||0)+1}])},
   cedit(){const i=it({});open('cform',{id:i.id,k:i.kind})},

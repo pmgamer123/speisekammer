@@ -89,6 +89,9 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:
 .search input{flex:1;border:0;background:transparent;outline:0;font-size:17px;height:100%;-webkit-appearance:none;appearance:none}
 .search:focus-within{box-shadow:inset 0 0 0 2px var(--accent),var(--shadow)}
 ::placeholder{color:var(--ink3);opacity:1}
+.sugg{position:absolute;left:0;right:0;top:calc(100% - 2px);border-radius:26px;padding:4px 6px 4px 14px;background:var(--solid)}
+.sugg .r,.sugg .main{min-height:50px}
+.sugg .x{color:var(--ink3)}
 .go{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--accent);flex:none}
 .go svg{width:20px;height:20px;stroke-width:2.6}
 
@@ -259,7 +262,7 @@ ol li::before{content:counter(s);position:absolute;left:0;top:7px;width:28px;hei
     <div><h1>Speisekammer</h1><p class="loc" id="sub"></p></div>
     <button class="ib g" data-a="settings" aria-label="Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.200"/><circle cx="10" cy="17" r="2.200"/></svg></button>
   </header>
-  <div class="sticky" id="bar"><form class="search g" id="addf"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="draft" autocomplete="off"><button class="go" id="addb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></form></div>
+  <div class="sticky" id="bar"><form class="search g" id="addf"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="draft" autocomplete="off"><button class="go" id="addb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></form><div class="sugg g" id="sugg" hidden></div></div>
   <div id="banner"></div>
   <main id="list"></main>
   <footer id="status"></footer>
