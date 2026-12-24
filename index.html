@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Speisekammer</title>
-<meta name="claude:search" content="Eine App für Rezepte, Wochenplan, Einkaufsliste und Vorrat. Sie liest Rezepte aus Screenshots oder Text, zeigt was mit dem Vorrat kochbar ist, führt mit Timern durchs Kochen und setzt fehlende Zutaten auf die Liste. Glas-Karten vor bunten Farbverläufen mit schwebender Tab-Leiste, ähnlich wie Paprika oder Bring.">
-<meta name="description" content="Rezepte, Wochenplan, Einkaufsliste und Vorrat in einer App.">
+<meta name="claude:search" content="Eine App für Rezepte, Wochenplan, Einkaufsliste, Vorrat und Kundenkarten. Sie liest Rezepte aus Screenshots oder Text, zeigt was mit dem Vorrat kochbar ist, führt mit Timern durchs Kochen und setzt fehlende Zutaten auf die Liste. Glas-Karten vor bunten Farbverläufen mit schwebender Tab-Leiste, ähnlich wie Paprika oder Bring.">
+<meta name="description" content="Rezepte, Wochenplan, Einkaufsliste, Vorrat und Kundenkarten in einer App.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -172,6 +172,27 @@ footer{margin:26px 4px 0;font-size:13px;color:var(--ink2);text-align:center}
 .x{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
 .x svg{width:15px;height:15px;stroke-width:3}
 
+/* Karten */
+.wallet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.tile{aspect-ratio:1.586;border-radius:20px;padding:13px 15px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;position:relative;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.22),var(--shadow);transition:transform .2s}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(155deg,rgba(255,255,255,.34),transparent 42%);pointer-events:none}
+.tile:active{transform:scale(.97)}
+.tile b{font-size:19px;line-height:1.1;overflow-wrap:anywhere;letter-spacing:-.01em}.tile small{align-self:flex-end;font-size:13px;font-variant-numeric:tabular-nums}
+.logo>b{font-size:20px}
+.fan{position:relative;width:180px;aspect-ratio:1.586;margin:14px auto 26px}
+.fan i{position:absolute;inset:0;border-radius:18px;background:linear-gradient(145deg,#2463eb,#173f99);transform:rotate(-9deg) translate(-12px,8px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),var(--shadow)}
+.fan i:nth-child(2){background:linear-gradient(145deg,#f5c518,#c79a00);transform:rotate(6deg) translate(12px,3px)}
+.fan i:nth-child(3){background:linear-gradient(145deg,#ff5b3e,#c22b14);transform:none}
+.fan i:nth-child(3)::after{content:"";position:absolute;left:18px;right:18px;bottom:18px;height:32px;background:repeating-linear-gradient(90deg,#fff 0 3px,transparent 3px 5px,#fff 5px 6px,transparent 6px 10px);border-radius:2px}
+.code{background:#fff;color:#0b1220;border-radius:24px;padding:18px 12px;display:grid;justify-items:center;gap:10px;margin-top:4px}
+.code canvas{width:100%;height:auto;image-rendering:pixelated}.code canvas.sq{width:min(270px,100%)}
+.code b{font-size:23px;letter-spacing:.05em;overflow-wrap:anywhere;text-align:center;font-variant-numeric:tabular-nums}.code b:empty{display:none}
+.code .err{color:#c22b31;text-align:center}
+.code.small{padding:10px;margin:0}.code.small canvas{max-height:130px;object-fit:contain}.code.small:not(:has(canvas:not([hidden]),.err:not(:empty))){display:none}
+.cols{display:grid;grid-template-columns:repeat(5,44px);justify-content:space-between;gap:8px}
+.cols label{position:relative;width:44px;height:44px}.cols input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.cols i{display:block;width:44px;height:44px;border-radius:50%;pointer-events:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}.cols input:checked+i{outline:3px solid var(--accent);outline-offset:2px}
+
 /* Sheet */
 #scrim{position:fixed;inset:0;background:rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .3s;z-index:29}
 #scrim.on{opacity:1;pointer-events:auto}
@@ -218,11 +239,11 @@ ol li::before{content:counter(s);position:absolute;left:0;top:7px;width:28px;hei
 .tm{display:flex;align-items:center;gap:8px;border-radius:24px;padding:2px 2px 2px 16px;font-weight:700;font-variant-numeric:tabular-nums;background:var(--glass2)}
 .tm.end{background:#c22b31;color:#fff}
 
-.tabs{position:fixed;z-index:20;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100% - 32px));height:64px;border-radius:32px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:5px}
+.tabs{position:fixed;z-index:20;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100% - 32px));height:64px;border-radius:32px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:5px}
 .tabs button{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:var(--ink2);border-radius:27px}
 .tabs svg{width:24px;height:24px}
 .tabs button[aria-pressed=true]{color:var(--link)}
-.tabs .th{top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/4);background:var(--fill);box-shadow:inset 0 1px 0 var(--hi)}
+.tabs .th{top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/5);background:var(--fill);box-shadow:inset 0 1px 0 var(--hi)}
 .tabs em{position:absolute;top:4px;left:calc(50% + 7px);min-width:18px;height:18px;border-radius:9px;background:var(--accent);color:#fff;font:700 11px/18px -apple-system,system-ui,sans-serif;padding:0 5px}
 .toast{position:fixed;z-index:50;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:4px 8px 4px 18px;border-radius:26px;font-weight:600;font-size:15px;width:max-content;max-width:calc(100% - 24px);display:flex;align-items:center;gap:6px;min-height:50px;background:var(--solid)}
 .toast span{padding-right:8px}

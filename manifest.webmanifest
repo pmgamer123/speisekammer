@@ -1,7 +1,7 @@
 {
   "name": "Speisekammer",
   "short_name": "Speisekammer",
-  "description": "Rezepte, Wochenplan, Einkaufsliste und Vorrat in einer App.",
+  "description": "Rezepte, Wochenplan, Einkaufsliste, Vorrat und Kundenkarten in einer App.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
