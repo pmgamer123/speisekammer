@@ -194,7 +194,7 @@ function quotes(i){const all=kind('price').filter(p=>running(p)&&shops().include
 function where(){const open=kind('buy').filter(i=>!i.done),q=open.map(i=>({i,q:quotes(i)})),k=q.filter(x=>x.q.length);
   const rank=shops().map(shop=>{let sum=0,own=0,n=0,offers=0,best=0;for(const x of k){const h=x.q.find(y=>y.shop===shop);if(h){n++;own+=h.c;sum+=h.c;if(h.p.until)offers++;if(h.c<=x.q[0].c+.001)best++}else sum+=x.q[x.q.length-1].c}return{shop,sum,own,n,offers,best}}).filter(x=>x.n).sort((a,b)=>Math.abs(a.sum-b.sum)>.004?a.sum-b.sum:b.n-a.n);
   return{open,k,none:q.filter(x=>!x.q.length).map(x=>x.i),rank,min:k.reduce((s,x)=>s+x.q[0].c,0)}}
-const mark=(n,c='')=>{const l=LOGOS.find(x=>x[0].test(n||''));return l?`<span class="logo mk ${c}" style="background:${l[1]}"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:${l[2]};stroke:none"><path d="${l[3]}"/></svg></span>`:''};
+const mark=(n,c='')=>{const l=LOGOS.find(x=>x[0].test(n||''));return l?`<span class="logo mk ${l[3][0]==='<'?'full ':''}${c}" style="background:${l[1]}"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:${l[2]};stroke:none">${l[3][0]==='<'?l[3]:`<path d="${l[3]}"/>`}</svg></span>`:''};
 const shopLogo=(n,c='')=>mark(n,c)||`<span class="logo ${c}" style="${tint({color:COL[[...n].reduce((s,c)=>s+c.charCodeAt(0),0)%COL.length][0]})}"><b>${esc(n.charAt(0).toUpperCase())}</b></span>`;
 const span=p=>{const f=left(p.from);return f>0?'ab '+p.from.split('-').reverse().slice(0,2).join('.')+'.':p.until?due(p.until):''};
 function offers(){const sh=shops(),add=`<button class="btn" style="margin-top:12px" data-a="pnew">${svg('plus')}Preis oder Angebot eintragen</button>`;
