@@ -142,6 +142,8 @@ li:nth-child(n+16) .g{-webkit-backdrop-filter:none;backdrop-filter:none;backgrou
 .r .txt{flex:1}
 .r small{display:block;font-size:13px;color:var(--ink2);overflow-wrap:anywhere;margin-top:1px}
 .r>.txt{padding:8px 0}
+.br{display:grid;grid-template-columns:34px minmax(0,1fr) 84px;gap:2px 8px;align-items:center;padding:10px 0;border-bottom:.5px solid var(--line)}.br:last-child{border:0}
+.br button{height:48px;display:grid;place-items:center start}.br .in:last-of-type{text-align:right}.br small{grid-column:2/-1;font-size:13px;color:var(--ink2);padding-left:14px;overflow-wrap:anywhere}
 .r small.deal{color:var(--good);font-weight:600}
 .r small.bad{color:var(--bad);font-weight:600}.r small.warn{color:var(--warn);font-weight:600}
 .am{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink2);font-size:15px}
@@ -183,7 +185,9 @@ footer{margin:26px 4px 0;font-size:13px;color:var(--ink2);text-align:center}
 .tile::after{content:"";position:absolute;inset:0;background:linear-gradient(155deg,rgba(255,255,255,.34),transparent 42%);pointer-events:none}
 .tile:active{transform:scale(.97)}
 .tile b{font-size:19px;line-height:1.1;overflow-wrap:anywhere;letter-spacing:-.01em}.tile small{align-self:flex-end;font-size:13px;font-variant-numeric:tabular-nums}
-.logo>b{font-size:20px}
+.logo>b{font-size:20px}.logo.sm>b{font-size:16px}.logo.mk{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 2px 6px rgba(11,18,32,.18)}.logo.mk svg{width:80%;height:80%}
+.logo.xs{width:26px;height:26px;border-radius:8px}.logo.xs>b{font-size:13px}.r small .logo.xs{display:inline-grid;width:20px;height:20px;border-radius:6px;vertical-align:-5px;margin-right:6px}.r small .logo.xs>b{font-size:11px}
+.tile .top{display:flex;justify-content:space-between;align-items:center;min-height:46px}.tile .top small{align-self:center}
 .fan{position:relative;width:180px;aspect-ratio:1.586;margin:14px auto 26px}
 .fan i{position:absolute;inset:0;border-radius:18px;background:linear-gradient(145deg,#2463eb,#173f99);transform:rotate(-9deg) translate(-12px,8px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),var(--shadow)}
 .fan i:nth-child(2){background:linear-gradient(145deg,#f5c518,#c79a00);transform:rotate(6deg) translate(12px,3px)}
@@ -278,6 +282,7 @@ ol li::before{content:counter(s);position:absolute;left:0;top:7px;width:28px;hei
   <div id="body"></div>
 </section>
 <section class="cook" id="cook" role="dialog" aria-modal="true" aria-label="Kochmodus" hidden></section>
+<script src="logos.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

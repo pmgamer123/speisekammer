@@ -1,6 +1,6 @@
 // Speisekammer: App offline verfügbar machen, Texterkennung und Codes nach dem ersten Laden behalten
-const C = 'speisekammer-v6', LIB = 'speisekammer-lib-1';
-const CORE = ['./', 'index.html', 'app.js', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
+const C = 'speisekammer-v7', LIB = 'speisekammer-lib-1';
+const CORE = ['./', 'index.html', 'app.js', 'logos.js', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 // Barcodes müssen auch im Laden ohne Netz gehen
 const NEED = ['codes/bwip-js-min.js'];
 self.addEventListener('install', e => { e.waitUntil(Promise.all([caches.open(C).then(c => c.addAll(CORE)), caches.open(LIB).then(c => c.addAll(NEED))])); self.skipWaiting(); });

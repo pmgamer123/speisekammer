@@ -194,19 +194,21 @@ function quotes(i){const all=kind('price').filter(p=>running(p)&&shops().include
 function where(){const open=kind('buy').filter(i=>!i.done),q=open.map(i=>({i,q:quotes(i)})),k=q.filter(x=>x.q.length);
   const rank=shops().map(shop=>{let sum=0,own=0,n=0,offers=0,best=0;for(const x of k){const h=x.q.find(y=>y.shop===shop);if(h){n++;own+=h.c;sum+=h.c;if(h.p.until)offers++;if(h.c<=x.q[0].c+.001)best++}else sum+=x.q[x.q.length-1].c}return{shop,sum,own,n,offers,best}}).filter(x=>x.n).sort((a,b)=>Math.abs(a.sum-b.sum)>.004?a.sum-b.sum:b.n-a.n);
   return{open,k,none:q.filter(x=>!x.q.length).map(x=>x.i),rank,min:k.reduce((s,x)=>s+x.q[0].c,0)}}
-const shopLogo=n=>`<span class="logo" style="${tint({color:COL[[...n].reduce((s,c)=>s+c.charCodeAt(0),0)%COL.length][0]})}"><b>${esc(n.charAt(0).toUpperCase())}</b></span>`;
+const mark=(n,c='')=>{const l=LOGOS.find(x=>x[0].test(n||''));return l?`<span class="logo mk ${c}" style="background:${l[1]}"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:${l[2]};stroke:none"><path d="${l[3]}"/></svg></span>`:''};
+const shopLogo=(n,c='')=>mark(n,c)||`<span class="logo ${c}" style="${tint({color:COL[[...n].reduce((s,c)=>s+c.charCodeAt(0),0)%COL.length][0]})}"><b>${esc(n.charAt(0).toUpperCase())}</b></span>`;
 const span=p=>{const f=left(p.from);return f>0?'ab '+p.from.split('-').reverse().slice(0,2).join('.')+'.':p.until?due(p.until):''};
 function offers(){const sh=shops(),add=`<button class="btn" style="margin-top:12px" data-a="pnew">${svg('plus')}Preis oder Angebot eintragen</button>`;
-  if(!sh.length)return`<div class="empty g">${PICS.buy}<h2>In welche Läden gehst du?</h2><p>Wähl deine Läden aus. Dann siehst du, wo deine Liste am günstigsten ist.</p><button class="btn pri" data-a="shops">Läden auswählen</button></div>`;
-  let h=`<div class="chips" style="margin-top:10px">${sh.map(n=>`<span class="chip" style="display:grid;place-items:center">${esc(n)}</span>`).join('')}<button class="chip" data-a="shops">Ändern</button></div>`;
+  const cam=`<button class="btn pri" style="margin-top:12px" data-a="receipt">${svg('photo')}Kassenzettel fotografieren</button>`;
+  if(!sh.length)return`<div class="empty g">${PICS.buy}<h2>In welche Läden gehst du?</h2><p>Wähl deine Läden aus. Dann siehst du, wo deine Liste am günstigsten ist.</p><button class="btn pri" data-a="shops">Läden auswählen</button><button class="btn" style="margin-top:8px" data-a="receipt">${svg('photo')}Kassenzettel fotografieren</button></div>`;
+  let h=`<div class="chips" style="margin-top:10px">${sh.map(n=>`<span class="chip" style="display:flex;align-items:center;gap:8px;padding-left:9px">${shopLogo(n,'xs')}${esc(n)}</span>`).join('')}<button class="chip" data-a="shops">Ändern</button></div>`;
   const w=where(),b=w.rank[0],ps=kind('price').filter(p=>sh.includes(p.shop));
   if(b){const two=w.rank.length>1?b.sum-w.min:0;
     h+=`<div class="sh">Hier lohnt es sich</div><div class="box g">${w.rank.map((x,k)=>row({},'',`<button class="main" data-a="where" data-v="${esc(x.shop)}">${shopLogo(x.shop)}<span class="txt"><span class="nm">${esc(x.shop)}</span><small>${x.n} von ${w.open.length} ${w.open.length===1?'Preis':'Preisen'} bekannt${x.offers?', '+x.offers+' im Angebot':''}</small></span>${k===0&&w.rank.length>1&&(w.rank[1].sum-b.sum>.004||b.n>w.rank[1].n)?'<span class="tag ok">Am besten</span>':k&&x.sum-b.sum>.004?`<span class="tag">+${euro(x.sum-b.sum)}</span>`:''}</button>`)).join('')}</div>
     ${two>.004?`<p class="hint">Kaufst du alles dort, wo es am günstigsten ist, sparst du gegenüber nur ${esc(b.shop)} noch ${euro(two)}.</p>`:''}${w.none.length?`<p class="hint">Noch kein Preis: ${esc(w.none.slice(0,6).map(i=>i.name).join(', '))}${w.none.length>6?' und '+(w.none.length-6)+' weitere':''}. Diese Artikel zählen beim Vergleich nicht mit.</p>`:''}`}
-  else h+=`<div class="empty g"><p style="margin:0">${w.open.length?'Für die Artikel auf deiner Liste kenne ich noch keine Preise. Trag sie vom Kassenzettel oder aus dem Prospekt ein.':'Deine Liste ist leer. Sobald etwas draufsteht, vergleiche ich hier die Läden.'}</p></div>`;
-  h+=add;
+  else h+=`<div class="empty g"><p style="margin:0">${w.open.length?'Für die Artikel auf deiner Liste kenne ich noch keine Preise. Fotografier deinen letzten Kassenzettel.':'Deine Liste ist leer. Sobald etwas draufsteht, vergleiche ich hier die Läden.'}</p></div>`;
+  h+=cam+add.replace('margin-top:12px','margin-top:8px');
   const fl=sh.filter(n=>FLYER[n]);
-  if(w.open.length)h+=`<div class="sh">Neue Angebote suchen</div><div class="box g">${[...w.open].sort(az).map(i=>row({},'',`${web('search/'+encodeURIComponent(i.name.toLowerCase()),`${block(D[D[i.dept]?i.dept:'rest'][2],D[D[i.dept]?i.dept:'rest'][1])}<span class="txt"><span class="nm">${esc(i.name)}</span><small>Aktuelle Angebote ansehen</small></span>`)}<button class="x" data-a="pitem" data-id="${esc(i.id)}" aria-label="Preis für ${esc(i.name)} eintragen">${svg('plus')}</button>`)).join('')}</div><p class="hint">Öffnet marktguru, dort stellst du deinen Ort ein. Hast du ein gutes Angebot gefunden, trag es mit dem Plus ein, dann zählt es beim Vergleich.</p>`;
+  if(w.open.length)h+=`<div class="sh">Neue Angebote suchen</div><div class="box g">${[...w.open].sort(az).map(i=>row({},'',`${web('search/'+encodeURIComponent(i.name.toLowerCase()),`${mark(i.name,'sm')||block(D[D[i.dept]?i.dept:'rest'][2],D[D[i.dept]?i.dept:'rest'][1])}<span class="txt"><span class="nm">${esc(i.name)}</span><small>Aktuelle Angebote ansehen</small></span>`)}<button class="x" data-a="pitem" data-id="${esc(i.id)}" aria-label="Preis für ${esc(i.name)} eintragen">${svg('plus')}</button>`)).join('')}</div><p class="hint">Öffnet marktguru, dort stellst du deinen Ort ein. Hast du ein gutes Angebot gefunden, trag es mit dem Plus ein, dann zählt es beim Vergleich.</p>`;
   if(fl.length)h+=`<div class="sh">Aktuelle Prospekte</div><div class="box g">${fl.map(n=>row({},'',web('rp/'+FLYER[n]+'-prospekte',`${shopLogo(n)}<span class="txt"><span class="nm">${esc(n)}</span><small>Prospekt durchblättern</small></span>`))).join('')}</div>`;
   const R=p=>row(p,(left(p.until)??0)<0?'got':'',`<button class="main" data-a="pedit" data-id="${esc(p.id)}">${shopLogo(p.shop)}<span class="txt"><span class="nm">${esc(p.name)}</span><small>${esc([p.shop,p.qty!==1||p.unit?amt(p,1):'',per(p),span(p)].filter(Boolean).join(' · '))}</small></span><span class="am">${euro(p.price)}</span></button>`);
   const wanted=p=>w.open.some(i=>same(i.name,p.name)),of=ps.filter(p=>p.until&&(left(p.until)??0)>=0).sort((a,b)=>wanted(b)-wanted(a)||a.until.localeCompare(b.until)),reg=ps.filter(p=>!p.until).sort((a,b)=>az(a,b)||a.price-b.price),old=ps.filter(p=>p.until&&left(p.until)<0).sort(az);
@@ -240,7 +242,7 @@ buy(){const buy=kind('buy'),open=buy.filter(i=>!i.done),cart=buy.filter(i=>i.don
   const cp=kind('coupon').filter(valide).length;if(cp)h+=`<button class="up g" data-a="coupons"><span class="logo" style="--h:14">${svg('card')}</span><span><b>${cp===1?'1 gültiger Coupon':cp+' gültige Coupons'}</b><small>Vor dem Bezahlen zeigen</small></span></button>`;
   if(!buy.length)return h+`<div class="empty g">${PICS.buy}<h2>Was fehlt zu Hause?</h2><p style="margin:0">Mehrere Artikel trennst du mit Komma. Die Liste sortiert sich nach Abteilungen.</p></div>`;
   const w=where(),b=w.rank[0];if(b&&w.rank.length>1)h+=`<button class="up g" data-a="bseg" data-v="1">${shopLogo(b.shop)}<span><b>Am besten zu ${esc(b.shop)}</b><small>etwa ${euro(b.own)} für ${b.n} von ${w.open.length} Artikeln</small></span></button>`;
-  const cheap=i=>{const q=i.done?[]:quotes(i);return q.length?`<small class="${q[0].p.until?'deal':''}">${esc(q[0].shop)} ${euro(q[0].c)}${q[0].p.until?', im Angebot':''}</small>`:''};
+  const cheap=i=>{const q=i.done?[]:quotes(i);return q.length?`<small class="${q[0].p.until?'deal':''}">${shopLogo(q[0].shop,'xs')}${esc(q[0].shop)} ${euro(q[0].c)}${q[0].p.until?', im Angebot':''}</small>`:''};
   const r=i=>row(i,i.done?'got':'',`<button class="main" role="checkbox" aria-checked="${!!i.done}" data-a="tick" data-id="${esc(i.id)}"><span class="ck">${svg('check')}</span><span class="txt"><span class="nm">${esc(i.name)}</span>${i.note?`<small>${esc(i.note)}</small>`:''}${cheap(i)}</span><span class="am">${esc(amt(i))}</span></button><button class="dots" data-a="edit" data-id="${esc(i.id)}" aria-label="${esc(i.name)} bearbeiten">${svg('dots')}</button>`);
   h+=`<div class="lh"><div style="flex:1"><b>${open.length?'Noch '+open.length+' Artikel':'Alles im Wagen'}</b><div class="prog"><i style="width:${cart.length/buy.length*100}%"></i></div></div>${open.length?`<button class="act" data-a="share">${svg('share')}Teilen</button>`:''}</div>`;
   for(const d of order()){const l=open.filter(i=>(D[i.dept]?i.dept:'rest')===d).sort(az);if(l.length)h+=`<div class="sh">${block(D[d][2],D[d][1])}${esc(D[d][0])}</div><div class="box g">${l.map(r).join('')}</div>`}
@@ -261,10 +263,10 @@ cards(){const cs=kind('card'),cp=kind('coupon'),q=draft.cards.trim().toLowerCase
   const no=`<div class="empty g"><p style="margin:0">Nichts gefunden für „${esc(draft.cards.trim())}“.</p></div>`;
   if(!cseg){if(!cs.length)return h+`<div class="empty g"><div class="fan"><i></i><i></i><i></i></div><h2>Alle Karten in einer Tasche</h2><p>Fotografier den Barcode deiner Kundenkarte oder tipp die Nummer ab. An der Kasse zeigst du nur noch das Handy.</p><button class="btn pri" data-a="cnew">Erste Karte hinzufügen</button></div>`;
     const v=f(cs).sort((a,b)=>(b.uses||0)-(a.uses||0)||az(a,b));
-    return h+(v.length?`<div class="wallet">${v.map(i=>`<button class="tile" data-a="code" data-id="${esc(i.id)}" style="${tint(i)}"><small>${i.code?'•••• '+esc(i.code.slice(-4)):''}</small><b>${esc(i.name)}</b></button>`).join('')}</div>`:no)}
+    return h+(v.length?`<div class="wallet">${v.map(i=>`<button class="tile" data-a="code" data-id="${esc(i.id)}" style="${tint(i)}"><span class="top">${mark(i.name)||'<span></span>'}<small>${i.code?'•••• '+esc(i.code.slice(-4)):''}</small></span><b>${esc(i.name)}</b></button>`).join('')}</div>`:no)}
   if(!cp.length)return h+`<div class="empty g"><h2 style="margin-top:0">Keinen Coupon verpassen</h2><p>Leg Coupons mit Ablaufdatum ab. Was bald abläuft, steht ganz oben.</p><button class="btn pri" data-a="cnew">Ersten Coupon hinzufügen</button></div>`;
   const by=(a,b)=>(a.exp||'9').localeCompare(b.exp||'9'),v=f(cp),on=v.filter(valide).sort(by),off=v.filter(i=>!valide(i)).sort(by).reverse();
-  const R=i=>{const d=left(i.exp)??99,ok=valide(i);return row(i,ok?'':'got',`<button class="main" data-a="code" data-id="${esc(i.id)}"><span class="logo" style="${tint(i)}"><b>${esc((i.store||i.name).trim().charAt(0).toUpperCase())}</b></span><span class="txt"><span class="nm">${esc(i.name)}</span><small class="${ok&&d<4?'bad':''}">${esc([i.store,i.used?'eingelöst':i.exp?due(i.exp):''].filter(Boolean).join(' · '))}</small></span></button>`)};
+  const R=i=>{const d=left(i.exp)??99,ok=valide(i);return row(i,ok?'':'got',`<button class="main" data-a="code" data-id="${esc(i.id)}">${mark(i.store)||`<span class="logo" style="${tint(i)}"><b>${esc((i.store||i.name).trim().charAt(0).toUpperCase())}</b></span>`}<span class="txt"><span class="nm">${esc(i.name)}</span><small class="${ok&&d<4?'bad':''}">${esc([i.store,i.used?'eingelöst':i.exp?due(i.exp):''].filter(Boolean).join(' · '))}</small></span></button>`)};
   if(!v.length)return h+no;
   return h+(on.length?`<div class="box g" style="margin-top:12px">${on.map(R).join('')}</div>`:'')+(off.length?`<div class="sh">Eingelöst oder abgelaufen</div><div class="box g">${off.map(R).join('')}</div>`:'')}};
 
@@ -313,7 +315,7 @@ function suggest(){const{q}=typed(),k=flat(q);if(!k)return[];
   return[...front,...word].slice(0,6)}
 function hints(){const b=$('sugg'),l=tab==='buy'&&document.activeElement===$('draft')?suggest():[];b.hidden=!l.length;
   const on=new Set(kind('buy').filter(i=>!i.done).map(i=>flat(i.name)));
-  b.innerHTML=l.map(x=>{const d=D[guess(x.n).dept],t=on.has(flat(x.n))?'Schon auf der Liste':x.id?'Hattest du schon mal':'';return`<div class="r"><button class="main" type="button" data-a="take" data-v="${esc(x.n)}">${block(d[2],d[1])}<span class="txt"><span class="nm">${esc(x.n)}</span>${t?`<small>${t}</small>`:''}</span></button>${x.id?`<button class="x" type="button" data-a="forget" data-id="${esc(x.id)}" aria-label="${esc(x.n)} nicht mehr vorschlagen">${svg('x')}</button>`:''}</div>`}).join('')}
+  b.innerHTML=l.map(x=>{const d=D[guess(x.n).dept],t=on.has(flat(x.n))?'Schon auf der Liste':x.id?'Hattest du schon mal':'';return`<div class="r"><button class="main" type="button" data-a="take" data-v="${esc(x.n)}">${mark(x.n,'sm')||block(d[2],d[1])}<span class="txt"><span class="nm">${esc(x.n)}</span>${t?`<small>${t}</small>`:''}</span></button>${x.id?`<button class="x" type="button" data-a="forget" data-id="${esc(x.id)}" aria-label="${esc(x.n)} nicht mehr vorschlagen">${svg('x')}</button>`:''}</div>`}).join('')}
 // Tastatur beim Antippen offen lassen
 $('sugg').addEventListener('mousedown',e=>e.preventDefault());
 $('draft').addEventListener('focus',hints);$('draft').addEventListener('blur',hints);
@@ -362,10 +364,17 @@ cform(){const i=items.find(x=>x.id===S.id),c=S.k==='coupon',v=i||{name:'',fmt:'q
   <div class="two"><label class="l">Nummer<input class="in" id="c-code" autocomplete="off" value="${esc(v.code)}"></label><label class="l">Format<select class="in" id="c-fmt">${opt(FMT,v.fmt)}</select></label></div><div class="code small"><canvas id="c-cv" hidden></canvas><p class="err" id="c-err"></p></div>
   <div class="cols" role="radiogroup" aria-label="Farbe">${COL.map((x,k)=>`<label><input type="radio" name="col" value="${x[0]}" ${x[0]===v.color?'checked':''} aria-label="Farbe ${k+1}"><i style="background:${x[0]}"></i></label>`).join('')}</div>
   <label class="l">Notiz<input class="in" id="c-note" autocomplete="off" placeholder="z. B. ab 20 € Einkauf" value="${esc(v.note)}"></label><p class="err" id="err" role="alert"></p><button class="btn pri">Speichern</button></form>`]},
-shops(){const on=shops(),all=[...MARKETS,...on.filter(n=>!MARKETS.includes(n))];return['Meine Läden',`<p class="hint">Hak an, wo du einkaufst. Nur diese Läden werden verglichen.</p><div class="set">${all.map(n=>row({},'',`<button class="main" role="checkbox" aria-checked="${on.includes(n)}" data-a="shop" data-v="${esc(n)}"><span class="ck">${svg('check')}</span><span class="txt nm">${esc(n)}</span></button>`)).join('')}</div>
+shops(){const on=shops(),all=[...MARKETS,...on.filter(n=>!MARKETS.includes(n))];return['Meine Läden',`<p class="hint">Hak an, wo du einkaufst. Nur diese Läden werden verglichen.</p><div class="set">${all.map(n=>row({},'',`<button class="main" role="checkbox" aria-checked="${on.includes(n)}" data-a="shop" data-v="${esc(n)}">${shopLogo(n,'sm')}<span class="txt nm">${esc(n)}</span><span class="ck">${svg('check')}</span></button>`)).join('')}</div>
   <form class="f" data-f="shop" style="margin-top:14px"><label class="l">Anderer Laden<input class="in" id="s-name" autocomplete="off" maxlength="40" placeholder="z. B. Wochenmarkt"></label><p class="err" id="err" role="alert"></p><button class="btn">Laden hinzufügen</button></form><button class="btn pri" style="margin-top:8px" data-a="close">Fertig</button>`]},
 where(){const w=where(),n=S.v,l=w.k.map(x=>({i:x.i,b:x.q[0],h:x.q.find(y=>y.shop===n)})),x=w.rank.find(y=>y.shop===n);if(!x)return null;
   return[n,`<p class="hint">Etwa ${euro(x.own)} für ${x.n} Artikel. Bei ${x.best} davon ist kein anderer Laden günstiger.</p><div class="set">${l.sort((a,b)=>!a.h-!b.h||az(a.i,b.i)).map(({i,b,h})=>row({},'',`<span class="txt"><span class="nm">${esc(i.name)}</span><small class="${h&&h.c<=b.c+.001?'deal':''}">${h?h.c<=b.c+.001?h.p.until?'Hier am günstigsten, Angebot '+esc(due(h.p.until)):'Hier am günstigsten':`${esc(b.shop)} ist ${euro(h.c-b.c)} günstiger`:`Kein Preis bekannt, ${esc(b.shop)} ${euro(b.c)}`}</small></span><span class="am">${h?euro(h.c):''}</span>`)).join('')}</div>`]},
+receipt(){return['Kassenzettel',`<label class="up" style="margin-top:4px"><span class="logo" style="--h:14">${svg('photo')}</span><span><b id="up-t">Foto machen oder wählen</b><small id="up-p" role="status">Langer Zettel? Wähl mehrere Fotos, von oben nach unten</small></span><input type="file" id="bon" accept="image/*" multiple aria-label="Kassenzettel fotografieren oder Foto wählen"></label><div class="prog" id="up-bar" hidden><i style="width:0"></i></div>
+  <p class="hint">Leg den Zettel glatt hin und fotografier ihn gerade von oben, sodass er das Bild ausfüllt. Das Foto bleibt auf deinem Gerät.</p>`]},
+bon(){const l=S.rows,n=l.filter(r=>r.on).length,ok=S.sum!==null&&Math.abs(S.sum-S.got)<=1,all=[...new Set([...shops(),...MARKETS])];
+  return['Stimmt alles?',`<form class="f" data-f="bon"><p class="hint" style="margin:0">${ok?`<b style="color:var(--good)">Die Preise ergeben zusammen genau die Summe auf dem Zettel, ${euro(S.sum/100)}.</b>`:`<b style="color:var(--bad)">${S.sum===null?'Die Summe auf dem Zettel war nicht lesbar.':`Auf dem Zettel stehen ${euro(S.sum/100)}, gelesen habe ich ${euro(S.got/100)}.`} Vergleich die Preise bitte genau.</b>`} Kürzel kannst du umbenennen, das merkt sich die App fürs nächste Mal.</p>
+  <label class="l">Laden<select class="in" id="n-shop">${opt([['','Bitte wählen'],...all.map(x=>[x,x])],S.shop)}</select></label>
+  <div class="set">${l.map((r,k)=>`<div class="br"><button type="button" role="checkbox" aria-checked="${r.on}" data-a="bck" data-k="${k}" aria-label="${esc(r.name)} speichern"><span class="ck">${svg('check')}</span></button><input class="in" data-bn="${k}" autocomplete="off" aria-label="Artikel" value="${esc(r.name)}"><input class="in" data-bp="${k}" inputmode="decimal" autocomplete="off" aria-label="Preis in Euro" value="${esc(r.pt??r.price.toFixed(2).replace('.',','))}"><small>${esc([r.qty!==1||r.unit?r.unit==='kg'&&r.qty===1?'Preis pro kg':amt(r,1):'',r.raw].filter(Boolean).join(' · '))}</small></div>`).join('')}</div>
+  <p class="err" id="err" role="alert"></p><button class="btn pri" ${n?'':'disabled'}>${n===1?'1 Preis':n+' Preise'} speichern</button></form>`]},
 price(){const p=items.find(x=>x.id===S.id&&x.kind==='price'),v=p||{name:S.name||'',shop:S.shop||shops()[0]||'',qty:1,unit:''};
   return[p?'Preis bearbeiten':'Preis eintragen',`<form class="f" data-f="price"><label class="l">Artikel<input class="in" id="p-name" list="wares" autocomplete="off" value="${esc(v.name)}"></label><datalist id="wares">${[...new Set([...kind('buy').map(i=>i.name),...kind('known').map(i=>i.name)])].slice(0,60).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
   <div class="two"><label class="l">Preis in €<input class="in" id="p-price" inputmode="decimal" autocomplete="off" placeholder="1,29" value="${p?p.price.toFixed(2).replace('.',','):''}"></label><label class="l">Laden<select class="in" id="p-shop">${opt([...new Set([...shops(),...(v.shop?[v.shop]:[])])].map(n=>[n,n]),v.shop)}</select></label></div>
@@ -409,7 +418,7 @@ const A={
   forget(d){const x=it(d),u=commit([],[d.id]);hints();toast(x.name+' wird nicht mehr vorgeschlagen',['Rückgängig',u])},
   bseg(d){bseg=+d.v;render();snap()},shops:()=>open('shops'),where:d=>open('where',{v:d.v}),
   shop(d){const o=shops();commit([{id:'shops',kind:'shops',list:o.includes(d.v)?o.filter(n=>n!==d.v):[...o,d.v]}])},
-  pnew:()=>open('price'),pedit:d=>open('price',{id:d.id}),pitem(d){const i=it(d);if(shops().length)open('price',{name:i.name});else{open('shops');toast('Wähl zuerst deine Läden aus')}},
+  pnew:()=>open('price'),receipt:()=>open('receipt'),bck(d){S.rows[d.k].on=!S.rows[d.k].on;draw();snap()},pedit:d=>open('price',{id:d.id}),pitem(d){const i=it(d);if(shops().length)open('price',{name:i.name});else{open('shops');toast('Wähl zuerst deine Läden aus')}},
   cseg(d){cseg=+d.v;render();snap()},coupons(){cseg=1;A.go({v:'cards'})},cnew:()=>open('cform',{k:cseg?'coupon':'card'}),
   code(d){const i=it(d);open('code',{id:i.id});if(i.kind==='card')commit([{...i,uses:(i.uses||0)+1}])},
   cedit(){const i=it({});open('cform',{id:i.id,k:i.kind})},
@@ -421,7 +430,7 @@ const A={
   again(){const i=it({});quiet();toast(i.name+' steht auf der Liste',['Rückgängig',again(i)])},
   done:()=>open('done'),finck(d){const r=S.fin[d.k];r.on=!r.on;draw();snap()},
   finish(){const put=[],del=[];for(const r of S.fin){const i=items.find(x=>x.id===r.id);if(!i)continue;del.push(i.id);if(r.on){const{done,...x}=i;put.push({...x,id:uid(),kind:'stock',place:guess(i.name,i.unit).place,exp:r.exp})}}
-    quiet();const u=commit(put,del);toast(put.length?put.length+' Artikel eingeräumt':'Liste aufgeräumt',['Rückgängig',u])},
+    quiet();const u=commit(put,del);toast(put.length?put.length+' Artikel eingeräumt':'Liste aufgeräumt',...(WEB?[['Kassenzettel',A.receipt]]:[]),['Rückgängig',u])},
   mv(d){const k=+d.k,v=+d.v,o=order();[o[k],o[k+v]]=[o[k+v],o[k]];commit([{id:'cfg',kind:'cfg',order:o}])},
   async share(){const t=order().flatMap(d=>kind('buy').filter(i=>!i.done&&(D[i.dept]?i.dept:'rest')===d).sort(az)).map(i=>[amt(i),i.name,i.note&&`(${i.note})`].filter(Boolean).join(' ')).join('\n');
     if(WEB&&navigator.share)try{return await navigator.share({text:t})}catch(e){if(e.name==='AbortError')return}
@@ -455,7 +464,13 @@ const F={
     if(!v.name)return bad('Welcher Artikel ist es?');if(!v.shop)return bad('Wähl zuerst in den Einstellungen deine Läden aus.');if(!(v.price>0))return bad('Gib einen Preis ein, zum Beispiel 1,29.');if(!(v.qty>0))return bad('Gib bei der Packungsgröße eine Zahl über 0 ein.');
     if(v.from&&!v.until)return bad('Bis wann gilt das Angebot?');if(v.from&&v.from>v.until)return bad('Das Angebot endet vor dem ersten Tag.');
     // Pro Laden und Artikel ein normaler Preis und ein Angebot, neue Einträge ersetzen alte
-    const old=S.id,id='pr-'+slug(v.shop+' '+v.name)+(v.until?'-a':'');quiet();const u=commit([{id,kind:'price',...v}],old&&old!==id&&items.some(x=>x.id===old)?[old]:[]);toast(v.name+' bei '+v.shop+' gespeichert',['Rückgängig',u])},
+    const old=S.id,id='pr-'+slug(v.shop+' '+v.name)+(v.until?'-a':'');quiet();const raw=items.find(x=>x.id===old)?.raw,u=commit([{id,kind:'price',...v,...(raw?{raw}:{})}],old&&old!==id&&items.some(x=>x.id===old)?[old]:[]);toast(v.name+' bei '+v.shop+' gespeichert',['Rückgängig',u])},
+  bon(){const shop=S.shop,put=new Map();if(!shop)return bad('In welchem Laden warst du?');
+    for(const r of S.rows)if(r.on){const name=r.name.trim(),price=r.pt===undefined?r.price:+r.pt.replace(/[€\s]/g,'').replace(',','.');if(!name)return bad('Bei einem Artikel fehlt der Name.');if(!(price>0))return bad('Der Preis bei „'+name+'“ stimmt nicht.');
+      // Schon als laufendes Angebot eingetragen: dann ist das nicht der normale Preis
+      if(kind('price').some(p=>p.until&&running(p)&&p.shop===shop&&flat(p.name)===flat(name)&&Math.abs(p.price-price)<.005))continue;
+      const id='pr-'+slug(shop+' '+name);put.set(id,{id,kind:'price',name,shop,price,qty:r.qty,unit:r.unit,from:'',until:'',raw:r.raw})}
+    const n=put.size,l=[...put.values()];if(!shops().includes(shop))l.push({id:'shops',kind:'shops',list:[...shops(),shop]});quiet();const u=commit(l);bseg=1;A.go({v:'buy'});toast(n===1?'1 Preis gespeichert':n+' Preise gespeichert',['Rückgängig',u])},
   async cform(){const c=S.k==='coupon',old=items.find(x=>x.id===S.id),g=f=>$('c-'+f)?.value.trim()||'',v={name:g('name'),code:g('code'),fmt:g('fmt'),note:g('note'),color:document.querySelector('[name=col]:checked')?.value||COL[5][0],...(c?{store:g('store'),exp:g('exp')}:{})},me=S;
     if(!v.name)return bad(c?'Was gibt es mit dem Coupon?':'Wie heißt der Laden oder die Karte?');if(!c&&!v.code)return bad('Ohne Nummer kann die Kasse nichts scannen.');
     if(v.code&&libs['codes/bwip-js-min.js']&&(await preview()).startsWith('Die Nummer'))return bad('Wähl ein anderes Format oder „Nur Nummer“.');if(S!==me)return;
@@ -464,11 +479,11 @@ const F={
     const ok=Array.isArray(l)?l.filter(valid):[];if(!ok.length)return bad('Das ist keine Sicherung der Speisekammer.');
     const u=commit(ok);quiet();toast('Sicherung eingespielt',['Rückgängig',u])}};
 const str=x=>typeof x==='string',nr=x=>typeof x==='number'&&isFinite(x);
-const valid=i=>i&&str(i.id)&&/^[\w-]{1,120}$/.test(i.id)&&(['buy','stock'].includes(i.kind)?str(i.name)&&nr(i.qty)&&str(i.unit):i.kind==='recipe'?str(i.name)&&Array.isArray(i.ings)&&i.ings.every(g=>g&&str(g.name)&&nr(g.qty)&&str(g.unit))&&Array.isArray(i.steps)&&i.steps.every(str):['card','coupon'].includes(i.kind)?str(i.name)&&(i.code===undefined||str(i.code))&&FMT.some(f=>f[0]===i.fmt):i.kind==='price'?str(i.name)&&str(i.shop)&&nr(i.price)&&i.price>0&&nr(i.qty)&&i.qty>0&&str(i.unit)&&[i.from,i.until].every(x=>x===undefined||str(x)):i.kind==='shops'?Array.isArray(i.list)&&i.list.every(str):i.kind==='known'?str(i.name):i.kind==='cfg'&&Array.isArray(i.order));
+const valid=i=>i&&str(i.id)&&/^[\w-]{1,120}$/.test(i.id)&&(['buy','stock'].includes(i.kind)?str(i.name)&&nr(i.qty)&&str(i.unit):i.kind==='recipe'?str(i.name)&&Array.isArray(i.ings)&&i.ings.every(g=>g&&str(g.name)&&nr(g.qty)&&str(g.unit))&&Array.isArray(i.steps)&&i.steps.every(str):['card','coupon'].includes(i.kind)?str(i.name)&&(i.code===undefined||str(i.code))&&FMT.some(f=>f[0]===i.fmt):i.kind==='price'?str(i.name)&&str(i.shop)&&nr(i.price)&&i.price>0&&nr(i.qty)&&i.qty>0&&str(i.unit)&&[i.from,i.until,i.raw].every(x=>x===undefined||str(x)):i.kind==='shops'?Array.isArray(i.list)&&i.list.every(str):i.kind==='known'?str(i.name):i.kind==='cfg'&&Array.isArray(i.order));
 const backup=()=>JSON.stringify({app:'speisekammer',items});
 $('body').addEventListener('submit',e=>{e.preventDefault();F[e.target.dataset.f]?.()});
-$('body').addEventListener('input',e=>{if(e.target.dataset.exp)S.fin[e.target.dataset.exp].exp=e.target.value;if(e.target.id==='c-code')preview();snap()});
-$('body').addEventListener('change',e=>{if(e.target.id==='shots')shots(e.target);if(e.target.id==='c-photo'&&e.target.files[0])scan(e.target.files[0]);if(e.target.id==='c-fmt')preview();if(e.target.id==='b-file')$('b-n').textContent=e.target.files[0]?.name||''});
+$('body').addEventListener('input',e=>{if(e.target.dataset.exp)S.fin[e.target.dataset.exp].exp=e.target.value;if(e.target.id==='c-code')preview();const n=e.target.dataset;if(n.bn)S.rows[n.bn].name=e.target.value;if(n.bp)S.rows[n.bp].pt=e.target.value;snap()});
+$('body').addEventListener('change',e=>{if(e.target.id==='shots')shots(e.target);if(e.target.id==='bon')bon(e.target);if(e.target.id==='n-shop')S.shop=e.target.value;if(e.target.id==='c-photo'&&e.target.files[0])scan(e.target.files[0]);if(e.target.id==='c-fmt')preview();if(e.target.id==='b-file')$('b-n').textContent=e.target.files[0]?.name||''});
 
 /* ---------- Kochen ---------- */
 let cook=null,timers=[],lock=null,ac=null;
@@ -569,6 +584,80 @@ async function shots(el){const f=[...el.files];el.value='';if(!f.length||ctl)ret
   }catch(x){if(!off()&&x?.code!=='cancelled')say('Das hat nicht geklappt',x?.own||MSG[x?.code]||'Tippen, um es noch einmal zu versuchen.')}
   finally{if(ctl===my)ctl=null;el.disabled=false;prog=()=>{}}}
 (async()=>{try{const a=await window.claude?.use?.('sample');if(!a)return;const l=await a.limits();if(l?.images){ask=a;maxN=l.images.maxCount||maxN;if(S?.t==='add')draw()}}catch(e){}})();
+
+/* ---------- Kassenzettel ---------- */
+const BON=[['Aldi Süd',/aldi\s*s(ü|ue|u)d/i],['Aldi Nord',/aldi\s*nord/i],['Lidl',/\blidl\b/i],['Kaufland',/kaufland/i],['Rewe',/\brewe\b/i],['Edeka',/edeka|e\s?center|marktkauf/i],['Netto',/\bnetto\s*(marken|-?online|deutschland)|netto-/i],['Penny',/\bpenny\b/i],['Norma',/\bnorma\b/i],['Globus',/\bglobus\b/i],['Rossmann',/rossmann/i],['Müller',/m[üu]ller\s*(handels|gmbh|ltd|drogerie)/i],['dm',/dm[-\s]?drogerie|\bdm\b/i]];
+const BONSKIP=/pfand|leergut|rabatt|coupon|payback|preisvorteil|nachlass|gutschein|ersparnis|\bmwst|\bust\b|steuer|bargeld|tragetasche/i;
+const cents=x=>Math.round(+x.replace(/[oO]/g,'0').replace(/[lI|]/g,'1').replace(/\s/g,'').replace(',','.')*100);
+const PR='[\\dOolI|]{1,3}\\s?[.,]\\s?[\\dOolI|]{2}';
+// Liest Artikel und Preise. sum: Endsumme vom Zettel, got: Summe aller gelesenen Zeilen (in Cent)
+function readBon(raw){const out=[];let got=0,sum=null,hold='',wait=null;const shop=BON.find(b=>b[1].test(raw))?.[0]||(/\baldi\b/i.test(raw)?shops().find(n=>/^Aldi/.test(n))||'':'');
+  const end=new RegExp('^(.*?)\\s*([-–—]?)\\s*('+PR+')\\d?\\s*([-–—]?)\\s*(?:€|EUR)?\\s*(?:[*]?\\s*[A-Z0-9]{1,2}\\s?[*]?)?[^\\w]*$','i'),
+    mul=new RegExp('(\\d{1,3})\\s*(?:St(?:k|ck|ück)?\\.?)?\\s*[xX×*]\\s*('+PR+')(?!\\s*(?:€|EUR)?\\s*/\\s*kg)','i'),mulR=new RegExp('('+PR+')\\s*(?:€|EUR)?\\s*[xX×*]\\s*(\\d{1,3})(?![\\d.,])','i'),
+    kg=new RegExp('(\\d{1,2}[.,]\\s?\\d{2,3})\\s*kg\\s*[xX×*]?\\s*('+PR+')','i');
+  const set=(o,n,p,u='')=>{o.each=p;o.unit=u;o.n=n};
+  for(let l of raw.split('\n')){l=l.replace(/[„“”"_~]/g,'').replace(/\s+/g,' ').trim();if(!l)continue;
+    // Flecken am Rand als einzelne Zeichen vor dem Namen weglassen
+    l=l.replace(/^(?:[^\p{L}\d]+|(?:\d{1,2}|\p{L})[\s|]+)+(?=[\p{L}\d][-\p{L}]{2}|\p{L}-\p{L}|\d{4,}\s)/u,m=>/[xX×*]/.test(m)||/^\W*\d+\s*St/i.test(l)?m:'');
+    if(/^\W*(summe|su[mn]+e|gesamt(betrag|summe)?|zu zahlen|total|betrag|endbetrag)\b/i.test(l)){const m=end.exec(l);if(!out.length)continue;if(m)sum=cents(m[3]);break}
+    if(out.length&&/^\W*(karte|kartenzahlung|ec-?cash|girocard|geg\.|gegeben|bar|barzahlung|r[üu]ckgeld|mwst|steuer)\b/i.test(l))break;
+    if(/zwischensumme|^\W*(eur|€)\W*$/i.test(l))continue;
+    let k=kg.exec(l),x=!k&&(mul.exec(l)||0),y=!k&&!x&&mulR.exec(l);const f=k||x||y||null,m=end.exec(l);
+    const calc=k?[+k[1].replace(/\s/g,'').replace(',','.'),cents(k[2]),'kg']:x?[+x[1],cents(x[2]),'']:y?[+y[2],cents(y[1]),'']:null;
+    if(calc){const t=Math.round(calc[0]*calc[1]),pre=l.slice(0,f.index).trim(),rest=l.slice(f.index+f[0].length),e=new RegExp('('+PR+')').exec(rest.replace(/^\s*(€|EUR)?\s*(\/\s*kg)?/i,'')),last=out[out.length-1],near=(a,b)=>Math.abs(a-b)<=1,nm=/[a-zäöü]{3}/i.test(pre)?pre:hold;
+      // Menge und Endpreis in derselben Zeile, Name davor oder in der Zeile darüber
+      if(e&&near(cents(e[1]),t)&&nm){if(BONSKIP.test(nm))got+=t;else{const o={raw:nm,total:t};set(o,calc[0],calc[1],calc[2]);out.push(o);got+=t}hold='';wait=null}
+      else if(last&&near(last.total,t)&&!last.each){set(last,calc[0],calc[1],calc[2]);wait=null}
+      else wait={t,calc};continue}
+    if(!m||!/[a-zäöüß]{2}/i.test(m[1])){if(/[a-zäöüß]{3}/i.test(l))hold=l;continue}
+    let c=cents(m[3]);if(m[2]||m[4]){got-=c;hold='';continue}
+    got+=c;hold='';if(BONSKIP.test(m[1])||!c)continue;
+    const o={raw:m[1].trim(),total:c};if(wait&&Math.abs(wait.t-c)<=1)set(o,...wait.calc);wait=null;out.push(o)}
+  return{shop,sum,got,rows:tidy(out)}}
+// Kürzel vom Zettel in Namen übersetzen: erst, was du früher bestätigt hast, dann Artikel von deiner Liste
+function tidy(l){const used=new Set(),seen=new Set(),rawKey=t=>flat(t),mem=new Map(kind('price').filter(p=>p.raw).map(p=>[rawKey(p.raw),p]));
+  const names=[...kind('buy').sort((a,b)=>!!b.done-!!a.done),...kind('stock'),...kind('known').sort((a,b)=>(b.last||0)-(a.last||0))].map(i=>i.name);
+  return l.filter(o=>{const k=rawKey(o.raw);if(seen.has(k))return false;seen.add(k);return true}).map(o=>{
+    let n=o.raw.replace(/^[\W\d]*\d{4,}\s+/,'').replace(/^[^\p{L}\d]+|[^\p{L}\d%)]+$/gu,''),qty=1,unit=o.unit||'';
+    // Ein kleines l hinter der Menge wird oft als 1 gelesen
+    n=n.replace(/(\d[.,]\d{1,2})1(?=\s|$)/,'$1 l').replace(/%\s*11(?=\s|$)/,'% 1 l');
+    const z=/(?:(\d{1,2})\s?[xX]\s?)?(\d{1,4}(?:[.,]\d{1,3})?)\s?(kg|g|ml|cl|l)\b\.?/i.exec(n);
+    if(z){if(!unit){qty=(+z[1]||1)*+z[2].replace(',','.');unit=z[3].toLowerCase();if(unit==='cl'){qty*=10;unit='ml'}qty=Math.round(qty*1000)/1000||1}const cutted=(n.slice(0,z.index)+' '+n.slice(z.index+z[0].length)).replace(/\s+/g,' ').trim();if(/\p{L}{2}/u.test(cutted))n=cutted}
+    n=n.replace(/\s*\d+(?:[.,]\d+)?\s?%/g,'').trim().replace(/\p{Lu}{2,}/gu,(w,i)=>w[0]+w.slice(1).toLowerCase())||o.raw;n=n[0].toUpperCase()+n.slice(1);
+    const known=mem.get(rawKey(o.raw)),plain=n.replace(/[.&]+/g,' ');let hit=known?.name||names.find(x=>flat(x)===flat(plain))||names.find(x=>x.length<=plain.length+2&&plain.split(/\s+/).some(w=>w.length>2&&same(x,w)))||names.find(x=>flat(x).length>4&&flat(plain).includes(flat(x)));
+    if(hit&&used.has(hit))hit='';if(known&&!z&&!o.unit){qty=known.qty;unit=known.unit}n=hit||n;used.add(n);
+    return{on:true,name:n,raw:o.raw,price:(o.each||o.total)/100,qty,unit}})}
+// Tisch und Hintergrund ausblenden: Der Zettel ist die größte helle, farblose Fläche
+function paper(im,x,W,H){const w=160,h=Math.round(H*w/W),c=document.createElement('canvas');c.width=w;c.height=h;const y=c.getContext('2d',{willReadFrequently:true});y.imageSmoothingQuality='high';y.drawImage(im,0,0,w,h);const p=y.getImageData(0,0,w,h).data,N=w*h,v=new Float32Array(N),hist=new Float64Array(256);
+  for(let i=0;i<N;i++){let m=0,cnt=0;const X=i%w,Y=i/w|0;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const u=X+a,t=Y+b;if(u<0||t<0||u>=w||t>=h)continue;const o=(t*w+u)*4,mx=Math.max(p[o],p[o+1],p[o+2]),mn=Math.min(p[o],p[o+1],p[o+2]);m+=mx?mn*mn/mx:0;cnt++}v[i]=m/cnt;hist[Math.min(255,v[i]|0)]++}
+  let sum=0,sb=0,nb=0,best=0,th=0;for(let i=0;i<256;i++)sum+=i*hist[i];for(let i=0;i<256;i++){nb+=hist[i];if(!nb||nb===N)continue;sb+=i*hist[i];const g=nb*(N-nb)*(sb/nb-(sum-sb)/(N-nb))**2;if(g>best){best=g;th=i}}
+  const id=new Int32Array(N);let big=0,bid=0,k=0;for(let i=0;i<N;i++){if(id[i]||v[i]<=th)continue;const st=[i];id[i]=++k;let n=0;while(st.length){const q=st.pop();n++;const X=q%w;for(const z of[X?q-1:-1,X<w-1?q+1:-1,q-w,q+w])if(z>=0&&z<N&&!id[z]&&v[z]>th){id[z]=k;st.push(z)}}if(n>big){big=n;bid=k}}
+  if(big<N*.12||big>N*.95)return;
+  const f=W/w;x.fillStyle='#fff';for(let j=0;j<h;j++){let a=w,b=-1;for(let i=0;i<w;i++)if(id[j*w+i]===bid){if(i<a)a=i;b=i}
+    const Y=Math.floor(j*f),HH=Math.ceil(f)+1;if(b<0)x.fillRect(0,Y,W,HH);else{x.fillRect(0,Y,(a+1)*f,HH);x.fillRect(b*f,Y,W,HH)}}}
+// Foto vom Zettel: Schatten ausgleichen, nur Schwarz und Weiß behalten, gerade drehen
+async function flatten(f){const im=await load(f),k=Math.min(2400/im.naturalWidth,3400/im.naturalHeight,2),mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d',{willReadFrequently:true})]};
+  const W=Math.round(im.naturalWidth*k),H=Math.round(im.naturalHeight*k);let[c,x]=mk(W,H);x.drawImage(im,0,0,W,H);paper(im,x,W,H);
+  const bw=()=>{const d=x.getImageData(0,0,c.width,c.height),p=d.data,w=c.width,h=c.height,g=new Uint8ClampedArray(w*h),I=new Float64Array((w+1)*(h+1));
+    for(let i=0;i<w*h;i++)g[i]=p[i*4]*.3+p[i*4+1]*.59+p[i*4+2]*.11;
+    for(let j=0;j<h;j++){let s=0;for(let i=0;i<w;i++){s+=g[j*w+i];I[(j+1)*(w+1)+i+1]=I[j*(w+1)+i+1]+s}}
+    const R=Math.max(12,Math.round(w/70));
+    for(let j=0;j<h;j++)for(let i=0;i<w;i++){const a=Math.max(0,i-R),b=Math.min(w,i+R),t=Math.max(0,j-R),u=Math.min(h,j+R),m=(I[u*(w+1)+b]-I[t*(w+1)+b]-I[u*(w+1)+a]+I[t*(w+1)+a])/((b-a)*(u-t)),v=g[j*w+i],o=(j*w+i)*4,q=v>m*.93?255:Math.max(0,(v/m-.55)/.38*255);p[o]=p[o+1]=p[o+2]=q}
+    x.putImageData(d,0,0)};
+  bw();
+  // Neigung: Bei der richtigen Drehung stehen Textzeilen und Lücken am deutlichsten auseinander
+  const sw=600,sh=Math.round(H*sw/W),[sc,sx]=mk(sw,sh);sx.drawImage(c,0,0,sw,sh);const sd=sx.getImageData(0,0,sw,sh).data,pt=[];for(let j=0;j<sh;j++)for(let i=0;i<sw;i++)if(sd[(j*sw+i)*4]<150)pt.push(i,j);
+  let best=0,top=-1;for(let a=-12;a<=12;a+=.5){const t=Math.tan(a*Math.PI/180),row=new Float64Array(sh+400);for(let i=0;i<pt.length;i+=2)row[Math.round(pt[i+1]-(pt[i]-sw/2)*t)+200]++;let s=0;for(let i=1;i<row.length;i++)s+=(row[i]-row[i-1])**2;if(s>top){top=s;best=a}}
+  if(Math.abs(best)>=.5){const[c2,x2]=mk(W,H);x2.fillStyle='#fff';x2.fillRect(0,0,W,H);x2.translate(W/2,H/2);x2.rotate(-best*Math.PI/180);x2.drawImage(c,-W/2,-H/2);c=c2}
+  return c}
+async function bon(el){const f=[...el.files];el.value='';if(!f.length||ctl)return;const my=ctl=new AbortController(),off=()=>my.signal.aborted;
+  if(!WEB){ctl=null;return say('Auslesen geht hier nicht','Öffne die App in Safari.')}
+  el.disabled=true;say('Lese den Kassenzettel …','Texterkennung startet',.02);
+  try{const w=await reader();let t='';for(let k=0;k<f.length;k++){const c=await flatten(f[k]);if(off())return;prog=p=>off()||say('Lese den Kassenzettel …',f.length>1?`Foto ${k+1} von ${f.length}`:'Preise werden erkannt',(k+p)/f.length);const r=(await w.recognize(c)).data.text;t=t?dedupe(t,r):r}
+    if(off())return;const v=readBon(t);if(!v.rows.length)throw{own:'Keine Preise erkannt. Leg den Zettel glatt hin, bei gutem Licht, und fotografier ihn von oben und nah dran.'};
+    ctl=null;open('bon',v)
+  }catch(x){if(!off())say('Das hat nicht geklappt',x?.own||'Tippen, um es noch einmal zu versuchen.')}
+  finally{if(ctl===my)ctl=null;el.disabled=false;prog=()=>{}}}
 
 /* ---------- Start ---------- */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();if(cook)kitchen();if(timers.length)tick();Object.keys(pend).forEach(push)}});
