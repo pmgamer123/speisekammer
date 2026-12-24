@@ -7,6 +7,8 @@ Rezepte, Einkaufsliste, Vorrat und Kundenkarten in einer App fürs iPhone.
 - **Einkauf:** sortiert sich nach Supermarkt-Abteilung.
 - **Vorrat:** mit Ablaufdaten und Ideen zum Verbrauchen.
 - **Angebote:** Läden auswählen, Preise vom Kassenzettel fotografieren oder eintragen, sehen wo sich die Liste am meisten lohnt.
+- **Im Laden:** große Einkaufsliste mit passender Kundenkarte.
+- **Ausgaben:** Einkäufe pro Monat und Laden, mit Budget.
 - **Karten:** Kundenkarten und Coupons mit Barcode oder QR-Code, auch ohne Netz.
 
 Die Daten bleiben auf dem Gerät. Unter „Einstellungen“ gibt es eine Sicherung.
@@ -21,3 +23,5 @@ In `codes/` liegen [bwip-js](https://github.com/metafloor/bwip-js) 4.11.4 (MIT) 
 und [ZXing](https://github.com/zxing-js/library) 0.23.0 (Apache 2.0) zum Lesen der Codes.
 Die Laden-Logos in `logos.js` stammen aus [Simple Icons](https://simpleicons.org) (CC0).
 Marken und Logos gehören den jeweiligen Firmen, die App steht in keiner Verbindung zu ihnen.
+Weitere Logos in `logos/` und das von Norma stammen aus
+[simplebanking](https://github.com/klotzbrocken/simplebanking) (MIT, Lizenz in `logos/LICENSE`).
