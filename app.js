@@ -170,7 +170,11 @@ async function scan(f){const m=$('c-msg');m.textContent='Lese Code …';
 
 /* ---------- Läden und Preise ---------- */
 // Preis: {name, shop, price, qty, unit, from, until}. Mit until ist es ein Angebot, ohne der normale Preis.
-const MARKETS=STORES.slice(0,12);
+// Laden → Prospektseite bei marktguru. Die Seite erlaubt Links, aber nicht, ihre Preise zu übernehmen.
+const FLYER={'Aldi Nord':'aldi-nord','Aldi Süd':'aldi-sued',Lidl:'lidl',Kaufland:'kaufland',Rewe:'rewe',Edeka:'edeka',Netto:'netto-marken-discount',Penny:'penny',Norma:'norma',Globus:'globus',dm:'dm-drogerie-markt',Rossmann:'rossmann'};
+const MARKETS=[...Object.keys(FLYER),'Müller'];
+const GURU='https://www.marktguru.de/';
+const web=(path,inner,cls='main')=>`<a class="${cls}" href="${GURU+path}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none">${inner}</a>`;
 const shops=()=>items.find(i=>i.id==='shops')?.list||[];
 const euro=n=>n.toFixed(2).replace('.',',')+' €';
 const unitOf=u=>u==='kg'?[1000,'g']:u==='g'?[1,'g']:u==='l'?[1000,'ml']:u==='ml'?[1,'ml']:[1,u||''];
@@ -201,6 +205,9 @@ function offers(){const sh=shops(),add=`<button class="btn" style="margin-top:12
     ${two>.004?`<p class="hint">Kaufst du alles dort, wo es am günstigsten ist, sparst du gegenüber nur ${esc(b.shop)} noch ${euro(two)}.</p>`:''}${w.none.length?`<p class="hint">Noch kein Preis: ${esc(w.none.slice(0,6).map(i=>i.name).join(', '))}${w.none.length>6?' und '+(w.none.length-6)+' weitere':''}. Diese Artikel zählen beim Vergleich nicht mit.</p>`:''}`}
   else h+=`<div class="empty g"><p style="margin:0">${w.open.length?'Für die Artikel auf deiner Liste kenne ich noch keine Preise. Trag sie vom Kassenzettel oder aus dem Prospekt ein.':'Deine Liste ist leer. Sobald etwas draufsteht, vergleiche ich hier die Läden.'}</p></div>`;
   h+=add;
+  const fl=sh.filter(n=>FLYER[n]);
+  if(w.open.length)h+=`<div class="sh">Neue Angebote suchen</div><div class="box g">${[...w.open].sort(az).map(i=>row({},'',`${web('search/'+encodeURIComponent(i.name.toLowerCase()),`${block(D[D[i.dept]?i.dept:'rest'][2],D[D[i.dept]?i.dept:'rest'][1])}<span class="txt"><span class="nm">${esc(i.name)}</span><small>Aktuelle Angebote ansehen</small></span>`)}<button class="x" data-a="pitem" data-id="${esc(i.id)}" aria-label="Preis für ${esc(i.name)} eintragen">${svg('plus')}</button>`)).join('')}</div><p class="hint">Öffnet marktguru, dort stellst du deinen Ort ein. Hast du ein gutes Angebot gefunden, trag es mit dem Plus ein, dann zählt es beim Vergleich.</p>`;
+  if(fl.length)h+=`<div class="sh">Aktuelle Prospekte</div><div class="box g">${fl.map(n=>row({},'',web('rp/'+FLYER[n]+'-prospekte',`${shopLogo(n)}<span class="txt"><span class="nm">${esc(n)}</span><small>Prospekt durchblättern</small></span>`))).join('')}</div>`;
   const R=p=>row(p,(left(p.until)??0)<0?'got':'',`<button class="main" data-a="pedit" data-id="${esc(p.id)}">${shopLogo(p.shop)}<span class="txt"><span class="nm">${esc(p.name)}</span><small>${esc([p.shop,p.qty!==1||p.unit?amt(p,1):'',per(p),span(p)].filter(Boolean).join(' · '))}</small></span><span class="am">${euro(p.price)}</span></button>`);
   const wanted=p=>w.open.some(i=>same(i.name,p.name)),of=ps.filter(p=>p.until&&(left(p.until)??0)>=0).sort((a,b)=>wanted(b)-wanted(a)||a.until.localeCompare(b.until)),reg=ps.filter(p=>!p.until).sort((a,b)=>az(a,b)||a.price-b.price),old=ps.filter(p=>p.until&&left(p.until)<0).sort(az);
   for(const[t,l]of[['Angebote',of],['Normale Preise',reg],['Abgelaufene Angebote',old]])if(l.length)h+=`<div class="sh">${t}</div><div class="box g">${l.map(R).join('')}</div>`;
@@ -402,7 +409,7 @@ const A={
   forget(d){const x=it(d),u=commit([],[d.id]);hints();toast(x.name+' wird nicht mehr vorgeschlagen',['Rückgängig',u])},
   bseg(d){bseg=+d.v;render();snap()},shops:()=>open('shops'),where:d=>open('where',{v:d.v}),
   shop(d){const o=shops();commit([{id:'shops',kind:'shops',list:o.includes(d.v)?o.filter(n=>n!==d.v):[...o,d.v]}])},
-  pnew:()=>open('price'),pedit:d=>open('price',{id:d.id}),pitem(){const i=it({});if(shops().length)open('price',{name:i.name});else{open('shops');toast('Wähl zuerst deine Läden aus')}},
+  pnew:()=>open('price'),pedit:d=>open('price',{id:d.id}),pitem(d){const i=it(d);if(shops().length)open('price',{name:i.name});else{open('shops');toast('Wähl zuerst deine Läden aus')}},
   cseg(d){cseg=+d.v;render();snap()},coupons(){cseg=1;A.go({v:'cards'})},cnew:()=>open('cform',{k:cseg?'coupon':'card'}),
   code(d){const i=it(d);open('code',{id:i.id});if(i.kind==='card')commit([{...i,uses:(i.uses||0)+1}])},
   cedit(){const i=it({});open('cform',{id:i.id,k:i.kind})},
