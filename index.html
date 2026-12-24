@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Speisekammer</title>
-<meta name="claude:search" content="Eine App für Rezepte, Wochenplan, Einkaufsliste, Vorrat und Kundenkarten. Sie liest Rezepte aus Screenshots oder Text, zeigt was mit dem Vorrat kochbar ist, führt mit Timern durchs Kochen und setzt fehlende Zutaten auf die Liste. Glas-Karten vor bunten Farbverläufen mit schwebender Tab-Leiste, ähnlich wie Paprika oder Bring.">
-<meta name="description" content="Rezepte, Wochenplan, Einkaufsliste, Vorrat und Kundenkarten in einer App.">
+<meta name="claude:search" content="Eine App für Rezepte, Einkaufsliste, Vorrat und Kundenkarten. Sie liest Rezepte aus Screenshots oder Text, zeigt was mit dem Vorrat kochbar ist, führt mit Timern durchs Kochen und setzt fehlende Zutaten auf die Liste. Glas-Karten vor bunten Farbverläufen mit schwebender Tab-Leiste, ähnlich wie Paprika oder Bring.">
+<meta name="description" content="Rezepte, Einkaufsliste, Vorrat und Kundenkarten in einer App.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -239,11 +239,11 @@ ol li::before{content:counter(s);position:absolute;left:0;top:7px;width:28px;hei
 .tm{display:flex;align-items:center;gap:8px;border-radius:24px;padding:2px 2px 2px 16px;font-weight:700;font-variant-numeric:tabular-nums;background:var(--glass2)}
 .tm.end{background:#c22b31;color:#fff}
 
-.tabs{position:fixed;z-index:20;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100% - 32px));height:64px;border-radius:32px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:5px}
+.tabs{position:fixed;z-index:20;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100% - 32px));height:64px;border-radius:32px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:5px}
 .tabs button{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:var(--ink2);border-radius:27px}
 .tabs svg{width:24px;height:24px}
 .tabs button[aria-pressed=true]{color:var(--link)}
-.tabs .th{top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/5);background:var(--fill);box-shadow:inset 0 1px 0 var(--hi)}
+.tabs .th{top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/4);background:var(--fill);box-shadow:inset 0 1px 0 var(--hi)}
 .tabs em{position:absolute;top:4px;left:calc(50% + 7px);min-width:18px;height:18px;border-radius:9px;background:var(--accent);color:#fff;font:700 11px/18px -apple-system,system-ui,sans-serif;padding:0 5px}
 .toast{position:fixed;z-index:50;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:4px 8px 4px 18px;border-radius:26px;font-weight:600;font-size:15px;width:max-content;max-width:calc(100% - 24px);display:flex;align-items:center;gap:6px;min-height:50px;background:var(--solid)}
 .toast span{padding-right:8px}

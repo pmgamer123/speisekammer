@@ -1,10 +1,9 @@
 # Speisekammer
 
-Rezepte, Wochenplan, Einkaufsliste, Vorrat und Kundenkarten in einer App fürs iPhone.
+Rezepte, Einkaufsliste, Vorrat und Kundenkarten in einer App fürs iPhone.
 
 - **Rezepte:** aus Screenshots, aus kopiertem Text oder selbst eingetippt. Die App zeigt, was mit dem Vorrat kochbar ist.
 - **Kochmodus:** ein Schritt pro Seite, mit Timern. Danach wird das Verbrauchte vom Vorrat abgezogen.
-- **Plan:** sieben Tage planen und alles Fehlende auf einmal auf die Liste setzen.
 - **Einkauf:** sortiert sich nach Supermarkt-Abteilung.
 - **Vorrat:** mit Ablaufdaten und Ideen zum Verbrauchen.
 - **Karten:** Kundenkarten und Coupons mit Barcode oder QR-Code, auch ohne Netz.
