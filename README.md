@@ -9,10 +9,16 @@ Rezepte, Einkaufsliste, Vorrat und Kundenkarten in einer App fürs iPhone.
 - **Angebote:** Läden auswählen, Preise vom Kassenzettel fotografieren oder eintragen, sehen wo sich die Liste am meisten lohnt.
 - **Im Laden:** große Einkaufsliste mit passender Kundenkarte.
 - **Ausgaben:** Einkäufe pro Monat und Laden, mit Budget.
+- **Scannen und Sprechen:** Barcode vom Produkt scannen oder Artikel einsprechen.
+- **Vorlagen und Teilen:** häufige Einkäufe speichern, die Liste als Link verschicken. Die Liste steckt im Link selbst, nicht auf einem Server.
+- **Müll und Pfand:** was weggeworfen wurde und was es gekostet hat, dazu ein Pfand-Rechner.
 - **Karten:** Kundenkarten und Coupons mit Barcode oder QR-Code, auch ohne Netz.
 
 Die Daten bleiben auf dem Gerät. Unter „Einstellungen“ gibt es eine Sicherung.
 Nach dem ersten Öffnen läuft die App auch offline.
+
+Neue Barcodes sucht die App bei [Open Food Facts](https://world.openfoodfacts.org) (Daten unter ODbL),
+übertragen wird nur die Nummer. Beim Einsprechen arbeitet die Spracherkennung des Handys.
 
 ## Aufbau
 
