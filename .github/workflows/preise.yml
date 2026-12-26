@@ -1,0 +1,28 @@
+name: Preise aktualisieren
+on:
+  schedule:
+    - cron: '23 3 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+jobs:
+  preise:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/preise.mjs
+      - name: Speichern und Seite neu bauen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet preise.json && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Preise aktualisiert' preise.json
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"

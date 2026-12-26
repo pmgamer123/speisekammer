@@ -1,11 +1,21 @@
 # Speisekammer
 
-Rezepte, Einkaufsliste, Vorrat und Kundenkarten in einer App fürs iPhone.
+Einkaufsliste mit Ladenpreisen, Rezepte, Vorrat und Kundenkarten in einer App fürs Handy.
+Kostenlos, ohne Werbung und ohne Anmeldung.
+
+**[App öffnen](https://pmgamer123.github.io/speisekammer/)**
+
+Auf dem iPhone: Link in Safari öffnen, auf „Teilen“ tippen, dann auf „Zum Home-Bildschirm“.
+Auf Android: Link in Chrome öffnen, im Menü „App installieren“ wählen.
+
+![Vorschau der App](bilder/vorschau.png)
 
 - **Rezepte:** aus Screenshots, aus kopiertem Text oder selbst eingetippt. Die App zeigt, was mit dem Vorrat kochbar ist.
 - **Kochmodus:** ein Schritt pro Seite, mit Timern. Danach wird das Verbrauchte vom Vorrat abgezogen.
 - **Einkauf:** sortiert sich nach Supermarkt-Abteilung.
 - **Vorrat:** mit Ablaufdaten und Ideen zum Verbrauchen.
+- **Preise:** an jedem Artikel steht, was er in welchem Laden kostet und wo er am günstigsten ist. Der Einkauf lässt sich auf Läden aufteilen.
+- **Küchen-Helfer:** Mengen umrechnen, Umluft, Kochzeiten mit Timer.
 - **Angebote:** Läden auswählen, Preise vom Kassenzettel fotografieren oder eintragen, sehen wo sich die Liste am meisten lohnt.
 - **Im Laden:** große Einkaufsliste mit passender Kundenkarte.
 - **Ausgaben:** Einkäufe pro Monat und Laden, mit Budget.
@@ -20,9 +30,18 @@ Nach dem ersten Öffnen läuft die App auch offline.
 Neue Barcodes sucht die App bei [Open Food Facts](https://world.openfoodfacts.org) (Daten unter ODbL),
 übertragen wird nur die Nummer. Beim Einsprechen arbeitet die Spracherkennung des Handys.
 
+## Woher die Preise kommen
+
+`preise.json` enthält Ladenpreise der letzten zwölf Monate aus [Open Prices](https://prices.openfoodfacts.org),
+gemeldet von Freiwilligen. Quelle und Datei stehen unter der
+[Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+`tools/preise.mjs` erstellt die Datei, `.github/workflows/preise.yml` erneuert sie jede Woche.
+
+Mehr zu Datenschutz und Quellen: [rechtliches.html](https://pmgamer123.github.io/speisekammer/rechtliches.html)
+
 ## Aufbau
 
-Kein Build-Schritt: `index.html` (Aufbau und Design), `app.js` (Logik), `sw.js` (offline).
+Kein Build-Schritt: `index.html` (Aufbau und Design), `app.js` (Logik), `rezepte.js` (fertige Rezepte), `sw.js` (offline).
 In `ocr/` liegt die Texterkennung [Tesseract.js](https://github.com/naptha/tesseract.js) 7.0.0 (Apache 2.0),
 die erst beim ersten Screenshot geladen wird.
 In `codes/` liegen [bwip-js](https://github.com/metafloor/bwip-js) 4.11.4 (MIT) zum Zeichnen

@@ -1,7 +1,7 @@
 {
   "name": "Speisekammer",
   "short_name": "Speisekammer",
-  "description": "Rezepte, Einkaufsliste, Vorrat und Kundenkarten in einer App.",
+  "description": "Einkaufsliste mit Ladenpreisen, Rezepte, Vorrat und Kundenkarten in einer App.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -9,7 +9,45 @@
   "theme_color": "#eef2f9",
   "lang": "de",
   "icons": [
-    {"src": "icon-180.png", "sizes": "180x180", "type": "image/png"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+    {
+      "src": "icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "id": "./",
+  "categories": [
+    "food",
+    "shopping",
+    "lifestyle"
+  ],
+  "screenshots": [
+    {
+      "src": "bilder/heute.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Alles Wichtige auf einen Blick"
+    },
+    {
+      "src": "bilder/einkauf.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Preise an jedem Artikel"
+    },
+    {
+      "src": "bilder/rezept.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Rezepte mit Kosten pro Portion"
+    }
   ]
 }

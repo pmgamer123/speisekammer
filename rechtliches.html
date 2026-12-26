@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Speisekammer: Datenschutz und Quellen</title>
+<meta name="theme-color" content="#eef2f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#05070f" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="icon-512.png">
+<style>
+:root{color-scheme:light dark;--page:#eef2f9;--ink:#0b1220;--ink2:#4a5163;--link:#0062cc;--card:#fff}
+@media (prefers-color-scheme:dark){:root{--page:#05070f;--ink:#f3f5fa;--ink2:#aeb4c4;--link:#5cadff;--card:#151927}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) max(20px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 48px) max(20px,env(safe-area-inset-left))}
+h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:20px 0 8px;overflow-wrap:break-word}
+h2{font-size:21px;margin:36px 0 6px}
+p,li{color:var(--ink2);margin:8px 0}ul{padding-left:20px}
+a{color:var(--link)}
+.back{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:24px;background:var(--card);text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="./">Zurück zur App</a>
+<h1>Datenschutz und Quellen</h1>
+<p>Stand: 26. Dezember 2026</p>
+
+<h2>Kurz gesagt</h2>
+<p>Deine Rezepte, Listen, Karten, Preise und Fotos bleiben auf deinem Gerät. Es gibt keine Anmeldung, keine Werbung, keine Cookies und keine Auswertung deines Verhaltens.</p>
+
+<h2>Was auf deinem Gerät gespeichert wird</h2>
+<p>Alles, was du einträgst, legt die App im Speicher deines Browsers ab. Das ist nötig, damit sie funktioniert. Der Entwickler kann diese Daten nicht sehen. Du löschst sie in der App unter „Einstellungen“, „Über die App“, „Alle Daten löschen“ oder in deinem Browser.</p>
+<p>Kamera-Bilder, Kassenzettel und Screenshots wertet die App direkt auf dem Gerät aus. Sie werden nicht hochgeladen.</p>
+
+<h2>Wann Daten dein Gerät verlassen</h2>
+<ul>
+<li><b>Beim Öffnen der App:</b> Sie liegt bei GitHub Pages (GitHub Inc., USA). GitHub erhält dabei technisch notwendig deine IP-Adresse und speichert sie aus Sicherheitsgründen. Grundlage ist das berechtigte Interesse an einem sicheren Betrieb (Art. 6 Abs. 1 lit. f DSGVO). Mehr in der <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>.</li>
+<li><b>Beim Scannen eines unbekannten Produkts:</b> Die App fragt Open Food Facts (Frankreich) nach dem Namen. Übertragen werden die Nummer vom Barcode und deine IP-Adresse. Mehr in der <a href="https://world.openfoodfacts.org/privacy">Datenschutzerklärung von Open Food Facts</a>.</li>
+<li><b>Beim Einsprechen:</b> Die Sprache erkennt dein Handy oder Browser. Je nach Gerät verarbeitet der Hersteller, zum Beispiel Apple oder Google, die Aufnahme auf seinen Servern. Die App bekommt nur den Text.</li>
+<li><b>Beim Tippen auf einen Link:</b> Angebote öffnen sich bei kaufDA oder marktguru. Dort gelten deren Regeln. Vorher wird nichts dorthin geschickt.</li>
+<li><b>Beim Verschicken:</b> Eine geteilte Liste oder ein Rezept steckt vollständig im Link. Wer den Link hat, kann den Inhalt lesen.</li>
+</ul>
+
+<h2>Deine Rechte</h2>
+<p>Du hast nach der DSGVO das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung und Widerspruch. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren.</p>
+<!-- IMPRESSUM: Name, Anschrift und E-Mail hier als eigenen Abschnitt einfügen -->
+
+<h2>Woher die Preise kommen</h2>
+<p>Ladenpreise stammen von <a href="https://prices.openfoodfacts.org">Open Prices</a>, einem freien Projekt von Open Food Facts. Freiwillige erfassen dort Preise im Laden. Die Daten stehen unter der <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License 1.0</a>. Die daraus erstellte Liste <a href="preise.json">preise.json</a> steht unter derselben Lizenz.</p>
+<p>Preise können veraltet sein oder in deinem Markt abweichen. Es gilt immer der Preis im Laden.</p>
+<p>Produktnamen beim Scannen kommen ebenfalls von <a href="https://world.openfoodfacts.org">Open Food Facts</a> (ODbL 1.0).</p>
+
+<h2>Marken und Logos</h2>
+<p>Alle Marken und Logos gehören den jeweiligen Firmen. Sie dienen nur dazu, Läden wiederzuerkennen. Speisekammer steht in keiner Verbindung zu diesen Firmen und wird nicht von ihnen unterstützt.</p>
+<p>Die Bilddateien stammen aus <a href="https://simpleicons.org">Simple Icons</a> (CC0) und <a href="https://github.com/klotzbrocken/simplebanking">simplebanking</a> (<a href="logos/LICENSE">MIT</a>).</p>
+
+<h2>Verwendete Programme</h2>
+<ul>
+<li>Texterkennung: <a href="https://github.com/naptha/tesseract.js">Tesseract.js</a> (<a href="ocr/LICENSE">Apache 2.0</a>)</li>
+<li>Barcodes lesen: <a href="https://github.com/zxing-js/library">ZXing</a> (<a href="codes/LICENSE-zxing">Apache 2.0</a>)</li>
+<li>Barcodes zeichnen: <a href="https://github.com/metafloor/bwip-js">bwip-js</a> (<a href="codes/LICENSE-bwip-js">MIT</a>)</li>
+</ul>
+
+<h2>Kontakt</h2>
+<p>Fehler und Fragen kannst du <a href="https://github.com/pmgamer123/speisekammer/issues">auf GitHub</a> melden. Beiträge dort sind öffentlich, schreib also nichts Privates hinein.</p>
+</main>
+</body>
+</html>
