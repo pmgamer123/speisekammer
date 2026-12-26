@@ -31,7 +31,7 @@ const RAW = {'butter-croissants': 'Croissant', 'bread-rolls': 'Brötchen', 'brea
 const tag = t => String(t || '').replace(/^en:/, '');
 
 async function page(n) {
-  const q = new URLSearchParams({currency: 'EUR', location__osm_address_country_code: 'DE', date__gte: since, size: 100, page: n, order_by: '-date'});
+  const q = new URLSearchParams({currency: 'EUR', location__osm_address_country_code: 'DE', date__gte: since, size: 100, page: n, order_by: 'id'});
   for (let k = 0; ; k++) try {
     const r = await fetch(API + '?' + q, {headers: {'user-agent': 'price-list-builder/1.0'}, signal: AbortSignal.timeout(30000)});
     if (!r.ok) throw Error('HTTP ' + r.status); return await r.json();
@@ -39,7 +39,9 @@ async function page(n) {
 }
 let all = [];
 if (process.argv[2]) all = JSON.parse(readFileSync(process.argv[2]));
-else { const f = await page(1); all.push(...f.items); for (let n = 2; n <= f.pages; n += 3) for (const r of await Promise.all([n, n + 1, n + 2].filter(x => x <= f.pages).map(page))) all.push(...r.items); }
+else { const f = await page(1); all.push(...f.items); for (let n = 2; n <= f.pages; n += 3) for (const r of await Promise.all([n, n + 1, n + 2].filter(x => x <= f.pages).map(page))) all.push(...r.items);
+  // Lieber die alte Liste behalten als eine lückenhafte speichern
+  all = [...new Map(all.map(p => [p.id, p])).values()]; if (!all.length || all.length < f.total * .98) throw Error(`Nur ${all.length} von ${f.total} Preisen erhalten`); all.sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : b.id - a.id); }
 
 const seen = new Map();
 for (const p of all) {
