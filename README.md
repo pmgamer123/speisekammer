@@ -30,6 +30,10 @@ Nach dem ersten Öffnen läuft die App auch offline.
 Neue Barcodes sucht die App bei [Open Food Facts](https://world.openfoodfacts.org) (Daten unter ODbL),
 übertragen wird nur die Nummer. Beim Einsprechen arbeitet die Spracherkennung des Handys.
 
+## Einstellungen
+
+Läden, Budget, Portionen, Vorlesen, Warnung vor dem Ablauf, Farben, Schriftgröße, Startseite und Sicherung.
+
 ## Woher die Preise kommen
 
 `preise.json` enthält Ladenpreise der letzten zwölf Monate aus [Open Prices](https://prices.openfoodfacts.org),

@@ -1,5 +1,5 @@
 // Speisekammer: App offline verfügbar machen, Texterkennung und Codes nach dem ersten Laden behalten
-const C = 'speisekammer-v12', LIB = 'speisekammer-lib-1';
+const C = 'speisekammer-v13', LIB = 'speisekammer-lib-1';
 const CORE = ['./', 'index.html', 'app.js', 'logos.js', 'rezepte.js', 'preise.json', 'rechtliches.html', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 // Barcodes müssen auch im Laden ohne Netz gehen
 const NEED = ['codes/bwip-js-min.js'];
