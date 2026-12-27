@@ -32,7 +32,7 @@ Neue Barcodes sucht die App bei [Open Food Facts](https://world.openfoodfacts.or
 
 ## Einstellungen
 
-Läden, Budget, Portionen, Vorlesen, Warnung vor dem Ablauf, Farben, Schriftgröße, Startseite und Sicherung.
+Läden, Budget, Portionen, Vorlesen, Warnung vor dem Ablauf, Farben, Schriftgröße, Startbereich und Sicherung.
 
 ## Woher die Preise kommen
 

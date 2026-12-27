@@ -51,7 +51,7 @@ function due(s){const n=left(s);if(n===null)return'ohne Datum';if(n<-1)return`se
 
 /* Speicher */
 const LS='speisekammer.v1';
-let items=[],pend={},tab='home',draft={home:'',buy:'',stock:'',rec:'',cards:''},place='',flt=0,cseg=0,bseg=0,dbx=null,path='',live=false,flushed=false;
+let items=[],pend={},tab='buy',draft={buy:'',stock:'',rec:'',cards:''},place='',flt=0,cseg=0,bseg=0,dbx=null,path='',live=false,flushed=false;
 try{const s=JSON.parse(localStorage.getItem(LS)||'{}');if(Array.isArray(s.items))items=s.items;pend=s.pend||{}}catch(e){}
 const keep=()=>{try{localStorage.setItem(LS,JSON.stringify({items,pend}))}catch(e){setTimeout(()=>toast('Der Speicher ist voll oder gesperrt. Die letzte Änderung ist nicht gesichert.'))}};
 const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
@@ -220,10 +220,10 @@ let look={c:0,m:''};try{look={...look,...JSON.parse(localStorage.getItem('speise
 function paint(){const l=LOOKS[look.c]||LOOKS[0],e=document.documentElement,p=(k,v)=>v?e.style.setProperty(k,v):e.style.removeProperty(k);for(let k=0;k<5;k++)p('--b'+(k+1),l[1]?.[k]);p('--accent',l[2]);p('--link',l[2]&&(CSS.supports('color','light-dark(#000,#fff)')?`light-dark(${l[2]},${l[3]})`:look.m==='dark'?l[3]:l[2]));look.m?e.dataset.theme=look.m:delete e.dataset.theme;e.classList.toggle('look',!!l[1])}
 paint();
 // Persönliche Einstellungen, nur auf diesem Gerät
-const BASIS={prices:true,rep:true,tips:true,wake:true,sound:true,voice:false,rate:1,por:0,days:3,tab:'home',off:[],size:1,calm:false};
-function optsOf(o){const p={...BASIS,off:[]};if(!o||typeof o!=='object')return p;for(const k in BASIS)if(typeof o[k]==='boolean'&&typeof BASIS[k]==='boolean')p[k]=o[k];
-  for(const[k,l]of[['rate',[.8,1,1.2]],['days',[1,3,5,7]],['size',[1,1.1,1.2]],['tab',['home','rec','buy','stock','cards']]])if(l.includes(o[k]))p[k]=o[k];
-  if(Number.isInteger(o.por)&&o.por>=0&&o.por<=12)p.por=o.por;if(Array.isArray(o.off))p.off=o.off.filter(x=>['cook','soon','coupon','money','tools'].includes(x));return p}
+const BASIS={prices:true,rep:true,tips:true,wake:true,sound:true,voice:false,rate:1,por:0,days:3,tab:'buy',size:1,calm:false};
+function optsOf(o){const p={...BASIS};if(!o||typeof o!=='object')return p;for(const k in BASIS)if(typeof o[k]==='boolean'&&typeof BASIS[k]==='boolean')p[k]=o[k];
+  for(const[k,l]of[['rate',[.8,1,1.2]],['days',[1,3,5,7]],['size',[1,1.1,1.2]],['tab',['rec','buy','stock','cards']]])if(l.includes(o[k]))p[k]=o[k];
+  if(Number.isInteger(o.por)&&o.por>=0&&o.por<=12)p.por=o.por;return p}
 let prefs=optsOf();try{prefs=optsOf(JSON.parse(localStorage.getItem('speisekammer.opts')))}catch(e){}
 function wear(){document.documentElement.style.setProperty('--z',prefs.size);document.documentElement.classList.toggle('calm',prefs.calm)}
 wear();
@@ -274,10 +274,10 @@ function offers(){const sh=shops();
 
 /* ---------- Ansicht ---------- */
 const row=(i,cls,inner)=>`<div class="r ${cls}">${inner}</div>`;
-const NAV=[['home','Heute','home'],['rec','Rezepte','book'],['buy','Einkauf','cart'],['stock','Vorrat','jar'],['cards','Karten','card']];
+const NAV=[['buy','Einkauf','cart'],['rec','Rezepte','book'],['stock','Vorrat','jar'],['cards','Karten','card']];
 I.home='<path d="M4 11.500 12 4l8 7.500V19a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM9.500 20.500V14h5v6.500"/>';
 $('tabs').innerHTML='<i class="th" aria-hidden="true"></i>'+NAV.map(n=>`<button data-a="go" data-v="${n[0]}">${svg(n[2])}${n[1]}<em hidden></em></button>`).join('');
-const PH={home:'Was fehlt zu Hause?',rec:'Rezept oder Zutat suchen',buy:'Milch, 2 kg Mehl',stock:'Was hast du da?',cards:'Laden, Nummer oder Notiz'};
+const PH={rec:'Rezept oder Zutat suchen',buy:'Milch, 2 kg Mehl',stock:'Was hast du da?',cards:'Laden, Nummer oder Notiz'};
 const tagOf=n=>n===0?'<span class="tag ok">alles da</span>':`<span class="tag ${n<3?'few':'mute'}">${n} ${n===1?'fehlt':'fehlen'}</span>`;
 const cap=(t,b='')=>`<div class="lh"><div><b>${t}</b></div>${b}</div>`;
 
@@ -294,7 +294,7 @@ rec(){const soon=fresh(),all=kind('recipe').map(r=>[r,miss(r)]),q=draft.rec.trim
 buy(){const buy=kind('buy'),open=buy.filter(i=>!i.done),cart=buy.filter(i=>i.done).sort(az),on=new Set(buy.map(i=>i.name.toLowerCase()));
   const seg=`<div class="seg g" style="--n:3;--i:${bseg};margin-top:0"><i class="th" aria-hidden="true"></i>${['Liste','Angebote','Ausgaben'].map((t,k)=>`<button data-a="bseg" data-v="${k}" aria-pressed="${bseg===k}">${t}</button>`).join('')}</div>`;
   if(bseg)return seg+(bseg===2?spending():offers());
-  const cp=kind('coupon').filter(valide).length,end=`<div class="box g" style="margin-top:18px">${cp?opener('coupons',cp===1?'1 gültiger Coupon':cp+' gültige Coupons','','card',14):''}${opener('to','Vorlagen und Helfer','','list',265,'data-v="more"')}</div>`;let h=seg;
+  const cp=kind('coupon').filter(valide).length,end=`<div class="box g" style="margin-top:18px">${cp?opener('coupons',cp===1?'1 gültiger Coupon':cp+' gültige Coupons','','card',14):''}${shops().length?'':opener('shops','Meine Läden auswählen','','tag',14)}${WEB&&items.length>25&&Date.now()-saved()>30*864e5?opener('bshare','Sicherung machen','','disk',135):''}${opener('to','Vorlagen und Helfer','','list',265,'data-v="more"')}</div>`;let h=seg;
   if(!buy.length)return h+`<div class="empty g">${PICS.buy}<h2>Was fehlt zu Hause?</h2><p style="margin:0">Mehrere Artikel trennst du mit Komma. Die Liste sortiert sich nach Abteilungen.</p></div><div class="chips" style="margin-top:12px">${usual().map(n=>`<button class="chip" data-a="quick" data-v="${esc(n)}" aria-label="${esc(n)} hinzufügen">${emo(n)||'+'} ${esc(n)}</button>`).join('')}</div>`+end;
   const w=where(),b=w.rank[0];
   // Kreis und Bild haken ab, der Name öffnet Preise und Details
@@ -328,15 +328,15 @@ cards(){const cs=kind('card'),cp=kind('coupon'),q=draft.cards.trim().toLowerCase
 
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
 const WEB=!window.claude,INAPP=navigator.standalone||matchMedia('(display-mode:standalone)').matches;
-const LISTY=()=>tab==='buy'||tab==='home';
+const LISTY=()=>tab==='buy';
 const FIND=()=>tab==='rec'||tab==='cards';
 function render(){
   const open=kind('buy').filter(i=>!i.done).length,soon=kind('stock').filter(i=>(left(i.exp)??99)<=prefs.days).length,n={buy:open,stock:soon,cards:kind('coupon').filter(i=>valide(i)&&(left(i.exp)??99)<=3).length},k=NAV.findIndex(x=>x[0]===tab);
   $('tabs').style.setProperty('--i',k);
   $('tabs').querySelectorAll('button').forEach(b=>{const v=b.dataset.v,e=b.querySelector('em');b.setAttribute('aria-pressed',v===tab);e.hidden=!n[v];e.className=v==='buy'?'':'pt';e.textContent=v==='buy'?n[v]||'':''});
-  const hr=new Date().getHours(),cn=kind('card').length,kn=kind('coupon').filter(valide).length,sn=kind('stock').length,rn=kind('recipe').length;
-  $('ttl').textContent=tab==='home'?hr<5?'Gute Nacht':hr<11?'Guten Morgen':hr<18?'Guten Tag':'Guten Abend':NAV[k][1];
-  $('sub').textContent={home:new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}),rec:rn?rn+(rn===1?' Rezept':' Rezepte'):'Dein Kochbuch',buy:open?open+' Artikel offen':kind('buy').length?'Alles im Wagen':'Deine Liste ist leer',stock:soon?(soon===1?'1 Artikel läuft':soon+' Artikel laufen')+' bald ab':sn?sn+' Artikel zu Hause':'Noch leer',cards:[cn&&cn+(cn===1?' Karte':' Karten'),kn&&kn+(kn===1?' Coupon':' Coupons')].filter(Boolean).join(', ')||'Noch keine Karten'}[tab];
+  const cn=kind('card').length,kn=kind('coupon').filter(valide).length,sn=kind('stock').length,rn=kind('recipe').length;
+  $('ttl').textContent=NAV[k][1];
+  $('sub').textContent={rec:rn?rn+(rn===1?' Rezept':' Rezepte'):'Dein Kochbuch',buy:open?open+' Artikel offen':kind('buy').length?'Alles im Wagen':'Deine Liste ist leer',stock:soon?(soon===1?'1 Artikel läuft':soon+' Artikel laufen')+' bald ab':sn?sn+' Artikel zu Hause':'Noch leer',cards:[cn&&cn+(cn===1?' Karte':' Karten'),kn&&kn+(kn===1?' Coupon':' Coupons')].filter(Boolean).join(', ')||'Noch keine Karten'}[tab];
   $('mics').hidden=FIND();$('addf').firstElementChild.style.display=FIND()?'':'none';
   $('draft').placeholder=PH[tab];$('draft').setAttribute('aria-label',PH[tab]);$('draft').enterKeyHint=FIND()?'search':'done';$('addb').setAttribute('aria-label',tab==='rec'?'Neues Rezept':tab==='cards'?'Neue Karte':'Hinzufügen')
   let nohint=1;try{nohint=localStorage.getItem('speisekammer.hint')}catch(e){}
@@ -361,7 +361,7 @@ $('addf').addEventListener('submit',e=>{e.preventDefault();const l=parse($('draf
   if(FIND()){if(document.activeElement===$('draft'))$('draft').blur();return}
   if(!l.length)return $('draft').focus();
   draft[tab]=$('draft').value='';
-  if(LISTY()){const u=addBuy(l);hints();if(tab==='home')toast(names(l)+(l.length===1?' steht auf der Liste':' auf der Liste'),['Rückgängig',u])}else toast(names(l)+' im Vorrat, Datum geschätzt',['Rückgängig',addStock(l)]);snap()});
+  if(LISTY()){addBuy(l);hints()}else toast(names(l)+' im Vorrat, Datum geschätzt',['Rückgängig',addStock(l)]);snap()});
 /* ---------- Vorschläge beim Tippen ---------- */
 const WARE=`Äpfel,Apfelsaft,Avocado,Ananas,Aufschnitt,Alufolie,Auberginen,Aprikosen,Bananen,Brot,Brötchen,Butter,Bier,Brokkoli,Bacon,Backpapier,Backpulver,Basilikum,Beeren,Birnen,Blumenkohl,Bohnen,Bratwurst,Brühe,Buttermilch,Batterien,Cola,Chips,Champignons,Cornflakes,Couscous,Currypulver,Camembert,Ciabatta,Duschgel,Deo,Dosentomaten,Datteln,Eier,Erdbeeren,Eis,Eistee,Eisbergsalat,Erbsen,Erdnussbutter,Essig,Energydrink,Espresso,Entenbrust,Feta,Fischstäbchen,Frischkäse,Fanta,Fladenbrot,Forelle,Frischhaltefolie,Feldsalat,Gurken,Gouda,Grieß,Gummibärchen,Gnocchi,Gewürzgurken,Garnelen,Gemüsebrühe,Granatapfel,Hackfleisch,Hähnchenbrust,Haferflocken,Hafermilch,Honig,Hefe,Himbeeren,Hundefutter,Hummus,Heidelbeeren,Ingwer,Joghurt,Johannisbeeren,Karotten,Kartoffeln,Käse,Kaffee,Kekse,Ketchup,Kiwi,Knoblauch,Kräuterbutter,Kidneybohnen,Kichererbsen,Kokosmilch,Küchenrolle,Klopapier,Kakao,Kaugummi,Katzenfutter,Kohlrabi,Kürbis,Kirschen,Lachs,Lauch,Limetten,Limonade,Linsen,Leberwurst,Lasagneplatten,Lyoner,Milch,Mehl,Mineralwasser,Mais,Mozzarella,Margarine,Marmelade,Mayonnaise,Müsli,Mandarinen,Mango,Melone,Monster Energy,Müllbeutel,Mandeln,Nudeln,Nutella,Nüsse,Naturjoghurt,Orangen,Orangensaft,Olivenöl,Oliven,Oregano,Paprika,Pizza,Pommes,Parmesan,Pesto,Petersilie,Pfeffer,Pilze,Pfirsiche,Pudding,Putenbrust,Passierte Tomaten,Popcorn,Quark,Quinoa,Reis,Red Bull,Radieschen,Rucola,Rosinen,Rinderhack,Rotwein,Rosenkohl,Rote Bete,Rapsöl,Rasierklingen,Salat,Sahne,Salami,Salz,Schinken,Schokolade,Spaghetti,Senf,Spinat,Sprite,Spezi,Skyr,Schmand,Sojasoße,Shampoo,Seife,Spülmittel,Spülmaschinentabs,Speck,Spargel,Süßkartoffeln,Suppengemüse,Tomaten,Toast,Tomatenmark,Tee,Thunfisch,Tiefkühlpizza,Tortilla Wraps,Trauben,Taschentücher,Toilettenpapier,Tofu,Volvic Wasser,Vanillezucker,Vollkornbrot,Vollmilch,Vanilleeis,Wasser,Wurst,Würstchen,Weißwein,Wassermelone,Waschmittel,Weichspüler,Wattestäbchen,Weintrauben,Zwiebeln,Zucker,Zitronen,Zucchini,Zahnpasta,Zahnbürste,Zimt,Zwieback`.split(',');
 const flat=t=>t.toLowerCase().replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ß/g,'ss').replace(/[^a-z0-9]/g,'');
@@ -482,7 +482,7 @@ const A={
   fav(){const r=rec(S.id);commit([{...r,fav:!r.fav}])},
   wedit(){open('write',{id:S.id})},
   rdel(){const r=rec(S.id);quiet();toast(r.name+' gelöscht',['Rückgängig',commit([],[r.id])])},
-  take(d){const l=parse(typed().pre+d.v);draft[tab]=$('draft').value='';const u=addBuy(l);hints();if(tab==='home')toast(names(l)+' steht auf der Liste',['Rückgängig',u]);snap()},
+  take(d){const l=parse(typed().pre+d.v);draft[tab]=$('draft').value='';addBuy(l);hints();snap()},
   forget(d){const x=it(d),u=commit([],[d.id]);hints();toast(x.name+' wird nicht mehr vorgeschlagen',['Rückgängig',u])},
   trip(){const r=where().rank[0];trip={shop:r?.shop||shops()[0]||''};$('cook').innerHTML='';mall()},tshop(d){trip.shop=d.v;mall()},tdone(){leave();open('done')},
   dice(){const l=kind('recipe'),p=l.filter(x=>x.id!==A.last),r=p[Math.random()*p.length|0]||l[0];A.last=r.id;A.recipe({id:r.id})},
@@ -941,23 +941,8 @@ const COOKT=[['🥚','Eier, weich',300],['🥚','Eier, wachsweich',420],['🥚',
 let hv={q:'1',u:'Tasse',d:1,t:200};
 function conv(){const q=+hv.q.replace(',','.'),d=DENS[hv.d][1];if(!(q>0))return'';const ml=hv.u==='g'?q/d:q*MLS[hv.u],R=(x,a)=>num(x>=20?Math.round(x):Math.round(x*a)/a);return MEAS.filter(m=>m[0]!==hv.u).map(([k])=>`<div class="stat"><span>${{g:'Gramm',ml:'Milliliter',TL:'Teelöffel',EL:'Esslöffel',Tasse:'Tassen',Cup:'US-Cups'}[k]}</span><b>${R(k==='g'?ml*d:ml/MLS[k],k==='g'||k==='ml'?1:4)}</b></div>`).join('')}
 
-/* ---------- Startseite ---------- */
+/* ---------- Letzte Sicherung ---------- */
 const saved=()=>{try{return+localStorage.getItem('speisekammer.saved')||0}catch(e){return 0}};
-const show=k=>!prefs.off.includes(k);
-V.home=()=>{const l=kind('buy').filter(i=>!i.done),soon=kind('stock').filter(i=>(left(i.exp)??99)<=prefs.days).sort((a,b)=>a.exp.localeCompare(b.exp)),rs=kind('recipe'),fr=fresh(),best=[...rs].sort((a,b)=>uses(b,fr).length-uses(a,fr).length||miss(a)-miss(b)||(a.cooked||0)-(b.cooked||0))[0],bud=items.find(i=>i.id==='budget')?.sum,m=iso(day()).slice(0,7),sp=kind('spend').filter(i=>i.date.startsWith(m)).reduce((s,i)=>s+i.sum,0),cp=kind('coupon').filter(i=>valide(i)&&(left(i.exp)??99)<=3);
-  const step=(ok,a,t,s,v)=>ok?'':row({},'',`<button class="main" data-a="${a}" ${v?`data-v="${v}"`:''}><span class="txt"><span class="nm">${t}</span><small>${s}</small></span>${svg('go')}</button>`),st=[shops().length,rs.length,kind('buy').length||kind('stock').length||kind('known').length];
-  let o='';
-  if(st.some(x=>!x))o+=`<div class="sh">${st.some(Boolean)?'Noch zu tun':'So geht es los'}</div><div class="box g">${step(st[0],'shops','Deine Läden auswählen','Dann siehst du, wo es am günstigsten ist')}${step(st[1],'starter','Rezepte aussuchen','20 einfache Gerichte zum Übernehmen')}${step(st[2],'go','Etwas auf die Liste setzen','Eintippen, einsprechen oder scannen','buy')}</div>`;
-  if(l.length){const w=where(),b=w.rank[0];o+=`<div class="card g"><button class="cb" data-a="go" data-v="buy"><p class="lbl">Einkaufsliste</p><div class="big">${l.length} Artikel</div><p class="hint" style="margin:4px 0 0">${b&&b.n?`${shops().length?'Am besten zu':'Günstig bei'} ${esc(b.shop)}, etwa ${euro(b.own)} für ${b.n} davon`:esc(l.slice(0,4).map(i=>i.name).join(', '))}</p></button><button class="btn pri" style="margin-top:12px" data-a="trip">${svg('cart')}Im Laden einkaufen</button></div>`}
-  const x=[];
-  if(show('soon')){for(const i of soon.slice(0,3))x.push(row(i,'',`<button class="main" data-a="edit" data-id="${esc(i.id)}">${art(i.name,i.dept)}<span class="txt"><span class="nm">${esc(i.name)}</span><small class="${(left(i.exp)??99)<2?'bad':'warn'}">${esc(due(i.exp))}</small></span>${svg('go')}</button>`));if(soon.length>3)x.push(opener('go',`${soon.length-3} weitere aufbrauchen`,'','jar',150,'data-v="stock"'))}
-  if(best&&show('cook')){const u=uses(best,fr),n=miss(best);x.push(row({},'',`<button class="main" data-a="recipe" data-id="${esc(best.id)}">${logo(best,'sm')}<span class="txt"><span class="nm">${esc(best.name)}</span><small>${u.length?'Verbraucht '+esc(u.map(s=>s.name).slice(0,2).join(' und ')):n?`Kochen? ${n} ${n===1?'Zutat fehlt':'Zutaten fehlen'}`:'Kochen? Du hast alles da'}</small></span>${svg('go')}</button>`))}
-  if(cp.length&&show('coupon'))x.push(opener('coupons',cp.length===1?'1 Coupon läuft bald ab':cp.length+' Coupons laufen bald ab','','card',14));
-  if((sp||bud)&&show('money'))x.push(opener('money','Ausgaben',bud?euro(sp)+' von '+euro(bud).replace(',00',''):euro(sp),'tag',212));
-  if(WEB&&items.length>25&&Date.now()-saved()>30*864e5)x.push(opener('bshare','Sicherung machen','','disk',135));
-  if(show('tools'))x.push(opener('to','Helfer','','dots',265,'data-v="more"'));
-  if(x.length)o+=`<div class="box g" style="margin-top:14px">${x.join('')}</div>`;
-  return o};
 
 Object.assign(I,{go:'<path d="m9 6 6 6-6 6"/>',sound:'<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>',scale:'<path d="M5 20h14M12 4v16M4 8h16M4 8l-1.500 6h5L6 8M20 8l-1.500 6h5"/>',info:'<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 8h.01"/>'});
 TOOL.helper=['Umrechnen','clock',34];
@@ -994,13 +979,13 @@ Object.assign(A,{
   async rsend(){const r=rec(S.id),url=rlink(r);if(WEB&&navigator.share)try{return await navigator.share({title:r.name,url})}catch(e){if(e.name==='AbortError')return}copy(url,'Link kopiert')},
   cat(d){const r=rec(S.id),c=r.cats||[];commit([{...r,cats:c.includes(d.v)?c.filter(x=>x!==d.v):[...c,d.v]}])},catf(d){cat=cat===d.v?'':d.v;flt=0;render()},
   cvoice(){cook.v=!cook.v;kitchen();speakStep()},cagain:()=>speakStep(),
-  helper:()=>open('helper'),rmore(){S.more=!S.more;draw()},money(){bseg=2;A.go({v:'buy'})},about:()=>open('about'),wipe:()=>open('wipe'),
+  helper:()=>open('helper'),rmore(){S.more=!S.more;draw()},about:()=>open('about'),wipe:()=>open('wipe'),
   async tell(){const url=location.href.split(/[?#]/)[0];if(navigator.share)try{return await navigator.share({title:'Speisekammer',text:'Rezepte, Einkaufsliste und Vorrat in einer App',url})}catch(e){if(e.name==='AbortError')return}copy(url,'Link kopiert')},
-  async wipeok(){try{for(const k of[...pics.keys()])await psave(k)}catch(e){}items=[];pend={};prefs=optsOf();look={c:0,m:''};wear();paint();try{for(const k of Object.keys(localStorage))if(k.startsWith('speisekammer.'))localStorage.removeItem(k)}catch(e){}quiet();A.go({v:'home'});toast('Alles gelöscht')}});
+  async wipeok(){try{for(const k of[...pics.keys()])await psave(k)}catch(e){}items=[];pend={};prefs=optsOf();look={c:0,m:''};wear();paint();try{for(const k of Object.keys(localStorage))if(k.startsWith('speisekammer.'))localStorage.removeItem(k)}catch(e){}quiet();A.go({v:'buy'});toast('Alles gelöscht')}});
 $('body').addEventListener('input',e=>{const f={'h-q':'q','h-u':'u','h-d':'d','h-t':'t'}[e.target.id];if(!f)return;hv[f]=f==='d'?+e.target.value:e.target.value;if(f==='t'){const t=parseInt(hv.t);$('h-f').textContent=t>40?t-20+' °C':'–'}else $('h-o').innerHTML=conv()});
 
 /* ---------- Einstellungen ---------- */
-const VER='1.4';
+const VER='1.5';
 Object.assign(I,{pal:'<path d="M12 3.500a8.500 8.500 0 1 0 0 17c1.500 0 2-1 1.600-2.200-.5-1.500.4-2.800 2-2.800h1.900a3 3 0 0 0 3-3C20.500 7.500 16.700 3.500 12 3.500zM7.800 12h.01M10 8h.01M14.500 8h.01"/>',ask:'<circle cx="12" cy="12" r="8.500"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.600 2.200c-.8.400-1.100.9-1.100 1.800M12 16.500h.01"/>',disk:'<path d="M12 3.500l7 3v5c0 4.300-2.900 7.600-7 9-4.100-1.400-7-4.700-7-9v-5zM9 12l2.200 2.200L15.500 10"/>'});
 const opener=(a,t,v='',ic='',hue=0,x='')=>row({},'',`<button class="main" data-a="${a}" ${x}>${ic?`<span class="logo sm" style="--h:${hue}">${svg(ic)}</span>`:''}<span class="txt nm">${t}</span><span class="val">${esc(v)}</span>${svg('go')}</button>`);
 const flick=(k,t,s,on=prefs[k],a='pt')=>row({},'',`<button class="main" role="switch" aria-checked="${!!on}" data-a="${a}" data-k="${k}"><span class="txt"><span class="nm">${t}</span>${s?`<small>${s}</small>`:''}</span><span class="sw" aria-hidden="true"></span></button>`);
@@ -1014,7 +999,7 @@ myp(){const ps=kind('price').filter(p=>shops().includes(p.shop)),R=p=>row(p,(lef
   const of=ps.filter(p=>p.until&&(left(p.until)??0)>=0).sort((a,b)=>a.until.localeCompare(b.until)),reg=ps.filter(p=>!p.until).sort((a,b)=>az(a,b)||a.price-b.price),old=ps.filter(p=>p.until&&left(p.until)<0).sort(az);
   return['Meine Preise',ps.length?[['Angebote',of],['Normale Preise',reg],['Abgelaufen',old]].map(([t,l])=>l.length?`<h3>${t}</h3><div class="set">${l.map(R).join('')}</div>`:'').join(''):'<p class="hint">Du hast noch keine Preise gespeichert.</p>']},
 settings(){const n=shops().length,b=items.find(i=>i.id==='budget')?.sum;return['Einstellungen',`<div class="set lst">${opener('shops','Meine Läden',n?String(n):'Keine','tag',14)}${opener('to','Einkaufen',b?euro(b).replace(',00','')+' im Monat':'','cart',212,'data-v="sbuy"')}${opener('to','Kochen',prefs.por?many(prefs.por,'Person','Personen'):'','book',34,'data-v="scook"')}${opener('to','Vorrat',CHOICE.days.find(d=>d[0]===prefs.days)[1]+' vorher','jar',150,'data-v="sstock"')}</div>
-  <div class="set lst">${opener('to','Aussehen',LOOKS[look.c]?.[0],'pal',330,'data-v="slook"')}${opener('to','Startseite',NAV.find(x=>x[0]===prefs.tab)[1],'home',190,'data-v="shome"')}</div>
+  <div class="set lst">${opener('to','Aussehen',LOOKS[look.c]?.[0],'pal',330,'data-v="slook"')}${opener('to','Beim Öffnen',NAV.find(x=>x[0]===prefs.tab)[1],'home',190,'data-v="shome"')}</div>
   <div class="set lst">${opener('to','Sicherung und Daten','','disk',135,'data-v="sdata"')}</div>
   <div class="set lst">${opener('to','Hilfe','','ask',46,'data-v="help"')}${opener('about','Über die App',VER,'info',265)}</div>`]},
 sbuy(){const b=items.find(i=>i.id==='budget')?.sum;return['Einkaufen',`<div class="set lst">${opener('shops','Meine Läden',shops().length?String(shops().length):'Keine')}${opener('order','Weg durch den Laden')}${opener('budget','Budget im Monat',b?euro(b):'Keins')}</div>
@@ -1028,8 +1013,7 @@ slook(){return['Aussehen',`<h3 style="margin-top:8px">Hell oder dunkel</h3><div 
   <h3>Farben</h3><div class="looks">${LOOKS.map((l,k)=>`<button data-a="look" data-k="${k}" aria-pressed="${look.c===k}"><i style="background:linear-gradient(135deg,${(l[1]||['#77c2ff','#ffa9d6','#86efc4']).slice(0,3).join(',')})"></i>${l[0]}</button>`).join('')}</div>
   <h3>Schriftgröße</h3>${pick('size',CHOICE.size)}
   <h3>Bewegung</h3><div class="set lst">${flick('calm','Weniger Bewegung','Fenster und Listen erscheinen ohne Animation')}</div>`]},
-shome(){return['Startseite',`<h3 style="margin-top:8px">Beim Öffnen zeigen</h3><div class="set lst" role="radiogroup" aria-label="Beim Öffnen zeigen">${NAV.map(([k,t],n)=>row({},'',`<button class="main" role="radio" aria-checked="${prefs.tab===k}" data-a="ps" data-k="tab" data-v="${n}"><span class="txt nm">${t}</span><span class="tk">${svg('check')}</span></button>`)).join('')}</div>
-  <h3>Auf „Heute“ zeigen</h3><div class="set lst">${[['cook','Kochvorschlag'],['soon','Bald aufbrauchen'],['coupon','Ablaufende Coupons'],['money','Ausgaben'],['tools','Helfer','Vorlagen, Pfand, Umrechnen, Müll']].map(([k,t,x])=>flick(k,t,x,show(k),'po')).join('')}</div>`]},
+shome(){return['Beim Öffnen',`<p class="hint">Womit soll die App starten?</p><div class="set lst" role="radiogroup" aria-label="Beim Öffnen zeigen">${NAV.map(([k,t],n)=>row({},'',`<button class="main" role="radio" aria-checked="${prefs.tab===k}" data-a="ps" data-k="tab" data-v="${n}"><span class="txt nm">${t}</span><span class="tk">${svg('check')}</span></button>`)).join('')}</div>`]},
 sdata(){const w=saved(),l=[['Rezepte',kind('recipe').length],['Einkaufsliste',kind('buy').length],['Vorrat',kind('stock').length],['Karten und Coupons',kind('card').length+kind('coupon').length],['Eigene Preise',kind('price').length],['Fotos',pics.size]],k=kind('known').length;return['Sicherung und Daten',`<p class="hint">${live?'Deine Daten liegen in deinem Claude-Konto.':'Deine Daten liegen nur auf diesem Gerät. Speichere die Sicherung zum Beispiel in „Dateien“. Auf einem neuen Handy spielst du sie wieder ein.'}</p>
   ${WEB?`<button class="btn pri" style="margin-top:10px" data-a="bshare">${svg('share')}Jetzt sichern</button><p class="hint" style="text-align:center">${w?'Letzte Sicherung am '+new Date(w).toLocaleDateString('de-DE'):'Noch keine Sicherung gemacht'}</p>`:''}<div class="set lst">${opener('restore','Sicherung einspielen')}${opener('bcopy','Als Text kopieren','Ohne Fotos')}</div>
   <h3>Auf diesem Gerät</h3><div class="set lst">${l.map(([t,n])=>row({},'',`<span class="txt nm">${t}</span><span class="val">${n}</span>`)).join('')}</div>
@@ -1039,7 +1023,6 @@ Object.assign(A,{to:d=>open(d.v),
   back(){const v=S?.via;if(!v?.length)return shut();const[t,y,o]=v[v.length-1];open(t,{...o,via:v.slice(0,-1),dir:-1});$('sheet').scrollTop=y},
   // Schalter bleibt stehen und gleitet, statt neu gezeichnet zu werden
   pt(d){prefs[d.k]=!prefs[d.k];hold();$('body').querySelector(`[data-a=pt][data-k="${d.k}"]`).setAttribute('aria-checked',prefs[d.k]);pubs.clear();render()},
-  po(d){const on=!show(d.k);prefs.off=on?prefs.off.filter(x=>x!==d.k):[...prefs.off,d.k];hold();$('body').querySelector(`[data-a=po][data-k="${d.k}"]`).setAttribute('aria-checked',on);render()},
   ps(d){const l=CHOICE[d.k],o=l.findIndex(x=>x[0]===prefs[d.k]),at=()=>[...$('body').querySelectorAll('.seg')].findIndex(x=>x.querySelector(`[data-k="${d.k}"]`));prefs[d.k]=l[d.v][0];hold();render();draw();if(at()>=0)slide($('body'),at(),o)},
   pfor(d){prefs.por=Math.min(12,Math.max(0,prefs.por+ +d.v));hold();draw()},
   say(){const y=window.speechSynthesis;y.cancel();const u=new SpeechSynthesisUtterance('Die Zwiebel fein würfeln und fünf Minuten anbraten.');u.lang='de-DE';u.rate=.95*prefs.rate;y.speak(u)},

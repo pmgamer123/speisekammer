@@ -29,11 +29,11 @@
   ],
   "screenshots": [
     {
-      "src": "bilder/heute.png",
+      "src": "bilder/vorrat.png",
       "sizes": "780x1688",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Alles Wichtige auf einen Blick"
+      "label": "Vorrat mit Ablaufdaten"
     },
     {
       "src": "bilder/einkauf.png",
