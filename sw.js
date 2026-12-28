@@ -1,6 +1,6 @@
 // Speisekammer: App offline verfügbar machen, Texterkennung und Codes nach dem ersten Laden behalten
-const C = 'speisekammer-v15', LIB = 'speisekammer-lib-1';
-const CORE = ['./', 'index.html', 'app.js', 'logos.js', 'rezepte.js', 'preise.json', 'rechtliches.html', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
+const C = 'speisekammer-v16', LIB = 'speisekammer-lib-1';
+const CORE = ['./', 'index.html', 'app.js', 'logos.js', 'preise.json', 'rechtliches.html', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 // Barcodes müssen auch im Laden ohne Netz gehen
 const NEED = ['codes/bwip-js-min.js'];
 const PICS = ['action', 'alnatura', 'bauhaus', 'budnikowsky', 'combi-verbrauchermarkt', 'das-futterhaus', 'decathlon', 'dehner', 'deichmann', 'denns-biomarkt', 'douglas', 'ernstings-family', 'euronics', 'expert', 'famila', 'fressnapf', 'galeria-karstadt-kaufhof', 'getraenke-hoffmann', 'hagebaumarkt', 'hellweg', 'hit', 'hornbach', 'intersport', 'jysk', 'kik', 'marktkauf', 'mediamax', 'mix-markt', 'nahkauf', 'nkd', 'np-discount', 'obi', 'poco', 'primark', 'roller', 'takko-fashion', 'tchibo', 'tedi', 'tegut', 'thalia', 'thomas-philipps', 'tk-maxx', 'toom', 'trinkgut', 'v-markt', 'woolworth', 'xxxlutz'].map(f => 'logos/' + f + '.webp');

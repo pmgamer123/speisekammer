@@ -1,7 +1,7 @@
 {
   "name": "Speisekammer",
   "short_name": "Speisekammer",
-  "description": "Einkaufsliste mit Ladenpreisen, Rezepte, Vorrat und Kundenkarten in einer App.",
+  "description": "Einkaufsliste, die weiß, wo es am günstigsten ist. Mit Prospekten, Karten und Rezept-Screenshots.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -23,31 +23,31 @@
   ],
   "id": "./",
   "categories": [
-    "food",
     "shopping",
+    "food",
     "lifestyle"
   ],
   "screenshots": [
     {
-      "src": "bilder/vorrat.png",
+      "src": "bilder/liste.png",
       "sizes": "780x1688",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Vorrat mit Ablaufdaten"
+      "label": "Einkaufsliste mit bestem Laden"
     },
     {
-      "src": "bilder/einkauf.png",
+      "src": "bilder/prospekte.png",
       "sizes": "780x1688",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Preise an jedem Artikel"
+      "label": "Günstigster Laden und Prospekte"
     },
     {
-      "src": "bilder/rezept.png",
+      "src": "bilder/zutaten.png",
       "sizes": "780x1688",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Rezepte mit Kosten pro Portion"
+      "label": "Zutaten aus einem Rezept-Screenshot"
     }
   ]
 }
